@@ -91,15 +91,15 @@ const mots=q.split(/[\s_.-]+/).map(norm).filter(x=>x.length>3);let proche=false;
 if(r.length==1&&!proche)return void(location.hash="j"+r[0][0]);
 accueil(r.length?`<h2>${proche?"Aucun résultat exact. Noms qui ressemblent":"Plusieurs joueurs possibles"}</h2><ul class="choix">${r.slice(0,40).map(x=>`<li><a href="#j${x[0]}">${h(x[1])}</a> <span class="gris">${s(D.t.filter(t=>t[4].some(y=>y[0]==x[0])||t[5].some(y=>y[0]==x[0]||y[1]==x[0])).length,"tournoi")}</span></li>`).join("")}</ul>${r.length>40?"<p>Écris un pseudo plus précis pour voir les autres.</p>":""}`:`<p><strong>Aucun joueur trouvé pour «&nbsp;${h(q)}&nbsp;».</strong> Le site contient ${s(D.t.length,"tournoi")}, du ${jour(D.debut)} au ${jour(D.maj)}. Si tu n’as joué dans aucun d’eux, tu n’apparais pas encore. Certains joueurs sont inscrits avec leur prénom et une initiale, comme «&nbsp;Alex B&nbsp;».</p>`)}
 function profil(id){if(!D.j[id])return accueil("<p><strong>Ce joueur n’est pas dans la base.</strong></p>");
-const adv=new Map,T=[],F=[];let V=0,P=0,N=0,t1=0,t4=0;
+const adv=new Map,T=[],F=[];let V=0,P=0,N=0,t1=0,t8=0;
 for(const t of D.t){const c=t[4].find(x=>x[0]==id);let v=0,p=0,n=0,la=!!c,z=[];
 for(const m of t[5]){const g=m[0]==id;if(!g&&m[1]!=id)continue;la=true;const o=g?m[1]:m[0],r=m[2]==0?"n":(m[2]==1)==g?"v":"d";
 r=="v"?v++:r=="d"?p++:n++;if(!adv.has(o))adv.set(o,{o,v:0,d:0,n:0,l:[]});const a=adv.get(o);a[r]++;z.unshift(r);a.l.push([r,m[3],m[4],t[1]])}
-if(la){F.push(...z);T.push([t,c&&c[1],v,p,n]);V+=v;P+=p;N+=n;if(c&&c[1]==1)t1++;if(c&&c[1]<=4)t4++}}
+if(la){F.push(...z);T.push([t,c&&c[1],v,p,n]);V+=v;P+=p;N+=n;if(c&&c[1]==1)t1++;if(c&&c[1]<=8)t8++}}
 const A=[...adv.values()].sort((a,b)=>b.l.length-a.l.length||b.v-a.v),tot=V+P+N;let ouvert=10,ot=10;
 $("tete").append($("f"));document.body.className="fiche";
 $("m").innerHTML=`<section class="encre"><div class="c"><div class="nom"><div class="rond gros" aria-hidden="true">${h([...nom(id)][0].toUpperCase())}</div><div><h1>${h(nom(id))}</h1><div class="gris">${s(T.length,"tournoi")}, ${s(tot,"match")}</div></div></div></div>${vague}</section><div class="c">
-<div class="tuiles"><div class="carte or"><div class="gros">${t1}</div><span class="gris">fois Top 1</span></div><div class="carte"><div class="gros">${t4}</div><span class="gris">fois dans le Top 4</span></div><div class="carte taux"><div><div class="gros">${pc(V,tot)}</div><span class="gris">de matchs gagnés</span></div><div class="anneau" style="--p:${tot?100*V/tot:0}%" aria-hidden="true"></div></div><div class="carte"><div class="gros">${V} – ${P} – ${N}</div><span class="gris">victoires, défaites, nulles</span></div></div>
+<div class="tuiles"><div class="carte or"><div class="gros">${t1}</div><span class="gris">fois Top 1</span></div><div class="carte"><div class="gros">${t8}</div><span class="gris">fois dans le Top 8</span></div><div class="carte taux"><div><div class="gros">${pc(V,tot)}</div><span class="gris">de matchs gagnés</span></div><div class="anneau" style="--p:${tot?100*V/tot:0}%" aria-hidden="true"></div></div><div class="carte"><div class="gros">${V} – ${P} – ${N}</div><span class="gris">victoires, défaites, nulles</span></div></div>
 ${F.length?`<section class="carte forme"><b>Derniers matchs, du plus récent au plus ancien</b>${F.slice(0,12).map(x=>`<i class="${{v:"v",d:"d",n:"e"}[x]}" title="${{v:"Victoire",d:"Défaite",n:"Nulle"}[x]}">${x.toUpperCase()}</i>`).join("")}</section>`:""}
 <div class="deux"><section class="carte"><h2>Contre qui tu gagnes, contre qui tu perds</h2><div id="adv"></div></section><section class="carte nuit" id="duel" aria-live="polite"></section></div>
 <section class="carte"><h2>Derniers tournois</h2><div id="tour"></div></section></div>`;
