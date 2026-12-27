@@ -43,12 +43,15 @@ jobs:
           timeout -s INT 60m python3 fiche_duel_quebec.py importer "${args[@]}" || code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 124 ]; then exit "$code"; fi
 
-      - name: Enregistrer la base de données
+      - name: Fabriquer le site
+        run: python3 generer_site.py
+
+      - name: Enregistrer la base de données et le site
         run: |
           git config user.name "import-automatique"
           git config user.email "import-automatique@users.noreply.github.com"
-          git add quebec.db
-          git diff --cached --quiet || (git commit -m "Mise à jour des tournois" && git push)
+          git add quebec.db site
+          git diff --cached --quiet || (git commit -m "Mise à jour des tournois" && git pull --rebase && git push)
 
       - name: Afficher les stats du pseudo
         if: ${{ inputs.pseudo != '' }}
