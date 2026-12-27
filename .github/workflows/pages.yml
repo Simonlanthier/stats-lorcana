@@ -31,5 +31,6 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - run: sleep 15  # laisse le temps a GitHub de voir le fichier envoye
       - id: deploiement
         uses: actions/deploy-pages@v4
