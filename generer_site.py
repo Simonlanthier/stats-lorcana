@@ -12,7 +12,8 @@ if os.path.exists("retraits.txt"):
         retires = {int(l) for l in f if l.strip().isdigit()}
 
 tournois = db.execute("""SELECT id, nom, date, magasin, ville FROM tournois
-    WHERE id IN (SELECT tournoi FROM matchs UNION SELECT tournoi FROM classements)""").fetchall()
+    WHERE id IN (SELECT tournoi FROM matchs UNION SELECT tournoi FROM classements)
+    AND lower(coalesce(magasin, '')) NOT LIKE '%escaparium%'""").fetchall()  # tournois remplis de bots
 
 def championnat(nom):
     """Set et Store Championships. Pas les ligues ni les soirées World Championship Celebration."""
@@ -28,10 +29,11 @@ for t, a, b, res, g, pg, pp in db.execute("""SELECT tournoi, j1, j2, resultat, g
         parties_perdant FROM matchs WHERE resultat IN ('victoire','nulle') AND j2 IS NOT NULL ORDER BY tournoi, ronde"""):
     issue = 0 if res == "nulle" else 1 if g == a else 2
     matchs.setdefault(t, []).append([0 if a in retires else a, 0 if b in retires else b, issue, pg, pp])
+vus = {x[0] for t in tournois for x in rangs.get(t[0], [])} | {i for t in tournois for m in matchs.get(t[0], []) for i in m[:2]}
 donnees = {
     "maj": db.execute("SELECT max(date) FROM tournois").fetchone()[0],
     "debut": db.execute("SELECT min(date) FROM tournois").fetchone()[0],
-    "j": {i: n for i, n in db.execute("SELECT id, nom FROM joueurs") if i not in retires},
+    "j": {i: n for i, n in db.execute("SELECT id, nom FROM joueurs") if i in vus and i not in retires},
     "t": [[n, d, m, v, rangs.get(i, []), matchs.get(i, []), championnat(n)] for i, n, d, m, v in tournois],
 }
 
