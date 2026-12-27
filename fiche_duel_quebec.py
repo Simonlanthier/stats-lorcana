@@ -85,6 +85,13 @@ def au_quebec(ev):
         or bool(re.search(r",\s*QC\b", adresse))
 
 
+EXCLUS = ("escaparium",)  # magasins ignorés : tournois remplis de bots
+
+def exclu(ev):
+    nom = ((ev.get("store") or {}).get("name") or "").lower()
+    return any(x in nom for x in EXCLUS)
+
+
 def nom_de(x):
     for bloc in (x.get("user_event_status") or {}, x.get("player") or {}):
         if bloc.get("best_identifier"):
@@ -157,12 +164,21 @@ def importer_tournoi(db, ev):
 
 
 def importer(db, a):
+    with db:
+        for x in EXCLUS:
+            db.execute("DELETE FROM tournois WHERE lower(magasin) LIKE ?", (f"%{x}%",))
+        db.execute("DELETE FROM matchs WHERE tournoi NOT IN (SELECT id FROM tournois)")
+        db.execute("DELETE FROM classements WHERE tournoi NOT IN (SELECT id FROM tournois)")
+        db.execute("""DELETE FROM joueurs WHERE id NOT IN (SELECT joueur FROM classements
+            UNION SELECT j1 FROM matchs UNION SELECT j2 FROM matchs WHERE j2 IS NOT NULL)""")
     trouves, hors = {}, set()
     for ville, lat, lon, rayon in CENTRES:
         for ev in pages("/events/", {
                 "game_slug": "disney-lorcana", "latitude": lat, "longitude": lon, "num_miles": rayon,
                 "display_statuses": "past", "start_date_after": f"{a.depuis}T00:00:00Z",
                 "start_date_before": f"{a.jusqua}T23:59:59Z"}):
+            if exclu(ev):
+                continue
             if au_quebec(ev):
                 trouves[ev["id"]] = ev
             else:
