@@ -6,7 +6,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: [".github/workflows/pages.yml", "generer_site.py", "retraits.txt"]
+    paths: [".github/workflows/pages.yml", "generer_site.py", "fiche_duel_quebec.py", "retraits.txt"]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +27,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - run: python3 fiche_duel_quebec.py avenir || echo "Tournois a venir indisponibles"
       - run: python3 generer_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
