@@ -61,7 +61,7 @@ footer{max-width:1080px;margin:auto;padding:0 20px 40px;font-size:14px}
 <script>
 const D=JSON.parse(document.getElementById("d").textContent),$=i=>document.getElementById(i);
 const h=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
 const nom=i=>D.j[i]||"Joueur retiré",jour=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-CA",{day:"numeric",month:"short",year:"numeric"}):"";
 const rang=r=>r==1?"1er":r+"e",pc=(v,t)=>t?Math.round(100*v/t)+" %":"–",s=(n,m)=>n+" "+m+(n>1?"s":"");
 D.t.sort((a,b)=>(b[1]||"").localeCompare(a[1]||""));
@@ -70,8 +70,9 @@ $("pied").textContent=`${s(D.t.length,"tournoi")} du Québec, ${s(nb,"match")}, 
 function accueil(msg){$("m").innerHTML=`<h1>Combien de Top 1&nbsp;?</h1><p>Écris ton pseudo du Play Hub pour voir tes victoires, tes classements et ton bilan contre chaque joueur.</p>${msg||""}`}
 function chercher(q){const n=norm(q);if(!n)return accueil();const t=Object.entries(D.j).map(([i,x])=>[i,x,norm(x)]);
 let r=t.filter(x=>x[2]==n);if(!r.length)r=t.filter(x=>x[2].includes(n));
-if(r.length==1)return void(location.hash="j"+r[0][0]);
-accueil(r.length?`<h2>Plusieurs joueurs possibles</h2><ul class="choix">${r.slice(0,40).map(x=>`<li><a href="#j${x[0]}">${h(x[1])}</a> <span class="gris">${s(D.t.filter(t=>t[4].some(y=>y[0]==x[0])||t[5].some(y=>y[0]==x[0]||y[1]==x[0])).length,"tournoi")}</span></li>`).join("")}</ul>${r.length>40?"<p>Écris un pseudo plus précis pour voir les autres.</p>":""}`:`<p><strong>Aucun joueur trouvé pour «&nbsp;${h(q)}&nbsp;».</strong> Vérifie l’orthographe du pseudo dans le Play Hub.</p>`)}
+const mots=q.split(/[\s_.-]+/).map(norm).filter(x=>x.length>3);let proche=false;if(!r.length){r=t.filter(x=>mots.some(k=>x[2].includes(k)));proche=r.length>0}
+if(r.length==1&&!proche)return void(location.hash="j"+r[0][0]);
+accueil(r.length?`<h2>${proche?"Aucun résultat exact. Noms qui ressemblent":"Plusieurs joueurs possibles"}</h2><ul class="choix">${r.slice(0,40).map(x=>`<li><a href="#j${x[0]}">${h(x[1])}</a> <span class="gris">${s(D.t.filter(t=>t[4].some(y=>y[0]==x[0])||t[5].some(y=>y[0]==x[0]||y[1]==x[0])).length,"tournoi")}</span></li>`).join("")}</ul>${r.length>40?"<p>Écris un pseudo plus précis pour voir les autres.</p>":""}`:`<p><strong>Aucun joueur trouvé pour «&nbsp;${h(q)}&nbsp;».</strong> Le site contient ${s(D.t.length,"tournoi")}, du ${jour(D.debut)} au ${jour(D.maj)}. Si tu n’as joué dans aucun d’eux, tu n’apparais pas encore. Certains joueurs sont inscrits avec leur prénom et une initiale, comme «&nbsp;Alex B&nbsp;».</p>`)}
 function profil(id){if(!D.j[id])return accueil("<p><strong>Ce joueur n’est pas dans la base.</strong></p>");
 const adv=new Map,T=[];let V=0,P=0,N=0,t1=0,t4=0;
 for(const t of D.t){const c=t[4].find(x=>x[0]==id);let v=0,p=0,n=0,la=!!c;
