@@ -1,0 +1,58 @@
+name: Import des tournois du Québec
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # chaque matin, vers 4 h ou 5 h au Québec
+  workflow_dispatch:
+    inputs:
+      depuis:
+        description: "Importer depuis (AAAA-MM-JJ). Vide = 90 derniers jours"
+        required: false
+      limite:
+        description: "Nombre maximum de tournois. Vide = tous"
+        required: false
+      pseudo:
+        description: "Afficher les stats de ce pseudo"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import
+
+jobs:
+  importer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      DEPUIS: ${{ inputs.depuis }}
+      LIMITE: ${{ inputs.limite }}
+      PSEUDO: ${{ inputs.pseudo }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Importer les tournois
+        run: |
+          args=()
+          if [ -n "$DEPUIS" ]; then args+=(--depuis "$DEPUIS"); fi
+          if [ -n "$LIMITE" ]; then args+=(--limite "$LIMITE"); fi
+          # Arrêt propre après 60 minutes : la suite se fait au prochain lancement.
+          code=0
+          timeout -s INT 60m python3 fiche_duel_quebec.py importer "${args[@]}" || code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 124 ]; then exit "$code"; fi
+
+      - name: Enregistrer la base de données
+        run: |
+          git config user.name "import-automatique"
+          git config user.email "import-automatique@users.noreply.github.com"
+          git add quebec.db
+          git diff --cached --quiet || (git commit -m "Mise à jour des tournois" && git push)
+
+      - name: Afficher les stats du pseudo
+        if: ${{ inputs.pseudo != '' }}
+        run: |
+          python3 fiche_duel_quebec.py joueur -- "$PSEUDO" > stats.txt 2>&1 || true
+          cat stats.txt
+          { echo '```'; cat stats.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
