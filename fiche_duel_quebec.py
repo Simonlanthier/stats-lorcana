@@ -7,6 +7,7 @@ Rien à installer à part Python 3.9 ou plus récent.
   python fiche_duel_quebec.py importer --depuis 2026-09-01 import complet depuis une date
   python fiche_duel_quebec.py joueur "TonPseudo"           stats d'un joueur
   python fiche_duel_quebec.py joueur --id 12345            même chose, par identifiant
+  python fiche_duel_quebec.py avenir                       prochains Set Championships et LQ
 
 Les données vont dans quebec.db. On peut arrêter l'import (Ctrl+C) et le relancer :
 les tournois déjà importés sont sautés, sauf ceux des 3 derniers jours, qui sont relus.
@@ -163,6 +164,48 @@ def importer_tournoi(db, ev):
     return len(matchs), illisibles
 
 
+# Modèles de tournoi du Play Hub (préfixe de event_configuration_template).
+# Le nom sert de secours : les modèles peuvent changer d'une extension à l'autre.
+MODELES = {"5cefb083": "LQ", "b6f02bc3": "SC"}
+
+def type_avenir(ev):
+    nom = (ev.get("name") or "").lower()
+    if re.search(r"\blq\b|local qualifier", nom):
+        return "LQ"
+    modele = MODELES.get(str(ev.get("event_configuration_template") or "")[:8])
+    if modele:
+        return modele
+    if "champ" in nom and not re.search(r"c[ée]l[ée]bration|ligue|league", nom):
+        return "SC"
+    return None
+
+
+def avenir(db, a):
+    """Écrit a_venir.json, lu par generer_site.py."""
+    trouves = {}
+    for _, lat, lon, rayon in CENTRES:
+        for ev in pages("/events/", {
+                "game_slug": "disney-lorcana", "latitude": lat, "longitude": lon, "num_miles": rayon,
+                "display_statuses": "upcoming", "start_date_after": f"{date.today()}T00:00:00Z"}):
+            genre = type_avenir(ev)
+            if not genre or exclu(ev) or not au_quebec(ev) or not ev.get("start_datetime"):
+                continue
+            mag = ev.get("store") or {}
+            adresse = ev.get("full_address") or mag.get("full_address") or ""
+            ville = re.search(r"(?:^|[\n,])\s*([^\n,]+?),?\s+QC\b", adresse)
+            trouves[ev["id"]] = {
+                "id": ev["id"], "type": genre, "nom": ev.get("name"), "debut": ev["start_datetime"],
+                "fuseau": ev.get("timezone") or "America/Toronto", "magasin": mag.get("name"),
+                "ville": (ville.group(1) if ville else mag.get("city") or "").title(),
+                "prix": ev.get("cost_in_cents"), "inscrits": ev.get("registered_user_count"),
+                "places": ev.get("capacity")}
+    liste = sorted(trouves.values(), key=lambda e: e["debut"])
+    with open("a_venir.json", "w", encoding="utf-8") as f:
+        json.dump({"maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "t": liste}, f, ensure_ascii=False)
+    print(f"{len(liste)} tournois à venir : {sum(e['type'] == 'LQ' for e in liste)} LQ, "
+          f"{sum(e['type'] == 'SC' for e in liste)} Set Championships")
+
+
 def importer(db, a):
     with db:
         for x in EXCLUS:
@@ -256,11 +299,12 @@ def main():
     j = s.add_parser("joueur")
     j.add_argument("pseudo", nargs="?")
     j.add_argument("--id", type=int)
+    s.add_parser("avenir")
     a = p.parse_args()
     db = sqlite3.connect(a.db)
     db.executescript(SCHEMA)
     try:
-        (importer if a.cmd == "importer" else joueur)(db, a)
+        {"importer": importer, "avenir": avenir, "joueur": joueur}[a.cmd](db, a)
     except KeyboardInterrupt:
         print("\nArrêté. Relance la même commande pour continuer.")
     except urllib.error.URLError as e:
