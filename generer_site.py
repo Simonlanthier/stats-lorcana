@@ -32,31 +32,46 @@ PAGE = r"""<!DOCTYPE html>
 <meta name="robots" content="noindex"><title>Fiche de duel</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap");
-*{box-sizing:border-box}body{margin:0;background:#ebeff8;color:#131a2b;font:16px/1.5 Barlow,system-ui,sans-serif}
-h1,h2,.gros{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.1;margin:0}
-header{background:#fff}header>div,main{max-width:1080px;margin:auto;padding:16px 20px}
-header>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header a{font:700 24px "Barlow Condensed",sans-serif;color:inherit;text-decoration:none}
-form{display:flex;gap:8px;flex:0 1 440px}input{flex:1;min-width:0;padding:10px 12px;font:inherit;border:2px solid #131a2b;border-radius:4px;background:#fff;color:inherit}
-button{font:600 16px Barlow,sans-serif;cursor:pointer}form button{padding:10px 16px;border:0;border-radius:4px;background:#ffc83d;color:#131a2b}
-:focus-visible{outline:3px solid #1f4fbf;outline-offset:2px}
-main{padding-top:32px;padding-bottom:48px}h1{font-size:52px;overflow-wrap:anywhere}h2{font-size:26px;margin-bottom:10px}.gris{color:#525c73}
-.tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:24px 0}
-.carte{background:#fff;border-radius:6px;padding:18px 20px;min-width:0}.nuit{background:#131a2b;color:#fff}.nuit .gris{color:#b9c2d8}
-.gros{font-size:42px;font-weight:700}.or{color:#ffc83d}
+*{box-sizing:border-box}body{margin:0;background:#eef1f9;color:#131a2b;font:17px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,.gros{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;font-weight:700}
+.c{max-width:1080px;margin:auto;padding:0 20px}
+header{background:#10162a}header>div{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;min-height:76px;padding-top:12px;padding-bottom:12px}
+header a{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif;color:#fff;text-decoration:none}header svg{width:20px;height:26px}
+form{display:flex;gap:6px;width:400px;max-width:100%;padding:5px;background:#fff;border-radius:12px}
+input{flex:1;min-width:0;padding:9px 12px;font:inherit;border:0;border-radius:8px;background:none;color:#131a2b}input::placeholder{color:#5c667e}
+button{font:600 16px Barlow,sans-serif;cursor:pointer}form button{padding:9px 16px;border:0;border-radius:8px;background:#ffc83d;color:#131a2b;transition:background .15s}form button:hover{background:#ffd976}
+:focus-visible{outline:3px solid #5b8cff;outline-offset:2px}
+.encre{position:relative;overflow:hidden;color:#fff;background:radial-gradient(60% 62% at 80% 64%,#2c4796,transparent),#10162a}
+.encre>.c{position:relative;padding-top:36px;padding-bottom:128px}.encre p{max-width:30em;font-size:19px;color:#c9d2e8;margin:16px 0 26px}
+.encre h1{font-size:clamp(46px,8vw,76px);overflow-wrap:anywhere}.encre em{font-style:normal;color:#ffc83d}
+.vague{position:absolute;left:0;bottom:-1px;width:100%;height:70px;display:block}
+.goutte{position:absolute;right:40px;top:26px;width:210px}#ici form{width:500px}#ici input{font-size:19px;padding:12px 14px}
+.faits{display:flex;flex-wrap:wrap;gap:16px 56px;padding:28px 0 12px}.faits .gros{display:block;font-size:46px;color:#1f4fbf}
+.gris{color:#525c73}.encre .gris{color:#c9d2e8}
+.carte{background:#fff;border-radius:14px;padding:22px 24px;min-width:0;box-shadow:0 1px 2px #131a2b14,0 8px 24px #131a2b0f}.rep{position:relative;margin-top:-56px}h2{font-size:27px;margin-bottom:12px}
+.nom{display:flex;align-items:center;gap:22px}.rond{flex:none;display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:#ffc83d;color:#131a2b;font-size:50px}
+.tuiles{position:relative;display:grid;grid-template-columns:1fr 1fr 1.2fr 1.6fr;gap:14px;margin:-84px 0 16px}.tuiles .gros{font-size:46px;white-space:nowrap}
+.or{background:#ffc83d}.or .gris{color:#3d3210}.taux{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.anneau{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(closest-side,#fff 68%,transparent 70%),conic-gradient(#1f4fbf var(--p),#dde3f1 0)}
+.forme{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:16px;padding-top:16px;padding-bottom:16px}.forme b{margin-right:10px}
+.forme i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;font:700 15px Barlow,sans-serif}.forme .v{color:#fff}.forme .d,.forme .e{color:#131a2b}
 .deux{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:16px}
+.nuit{background:radial-gradient(320px 220px at 100% 0,#2c4796,transparent 75%),#10162a;color:#fff}.nuit .gris{color:#c9d2e8}.nuit .gros{font-size:64px;color:#ffc83d}
 .defile{overflow-x:auto}table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;font-size:14px;color:#525c73}
-td,th{padding:8px 10px 8px 0;border-bottom:1px solid #e1e6f1}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-.lien{background:none;border:0;padding:0;color:#1f4fbf;text-align:left;text-decoration:underline}
-.barre{display:flex;gap:2px;height:10px;min-width:90px}.barre i{display:block}.v{background:#1f4fbf}.e{background:#a4abbd}.d{background:#f0994a}
-.leg{font-size:14px;margin-top:10px}.leg i{display:inline-block;width:10px;height:10px;margin:0 5px 0 12px}.leg i:first-child{margin-left:0}
-#duel p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:8px 0;border-top:1px solid #39435c}
-.choix{list-style:none;padding:0}.choix li{padding:6px 0}.plus{margin-top:12px;padding:8px 14px;border:1px solid #525c73;border-radius:4px;background:#fff;color:inherit}
-footer{max-width:1080px;margin:auto;padding:0 20px 40px;font-size:14px}
-@media(max-width:760px){.deux{grid-template-columns:minmax(0,1fr)}h1{font-size:40px}form{flex:1 1 100%}}
+td,th{padding:11px 12px 11px 0;border-bottom:1px solid #e4e9f4}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lien{background:none;border:0;padding:0;color:#1f4fbf;text-align:left}.lien:hover{text-decoration:underline}
+.barre{display:flex;gap:2px;height:12px;min-width:90px;border-radius:6px;overflow:hidden}.barre i{display:block}.v{background:#1f4fbf}.e{background:#a4abbd}.d{background:#f0994a}
+.leg{font-size:14px;margin-top:14px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin:0 6px 0 14px}.leg i:first-child{margin-left:0}
+#duel p{display:flex;justify-content:space-between;gap:10px;margin:0;padding:9px 0;border-top:1px solid #ffffff26}
+.r{display:inline-block;min-width:42px;padding:2px 8px;border-radius:8px;text-align:center;background:#e9edf7}.r1{background:#ffc83d}.r2{background:#cbd3e2}.r3{background:#e9b48a}
+.choix{list-style:none;margin:0;padding:0}.choix li{border-top:1px solid #e4e9f4;padding:10px 0}.choix a{color:#1f4fbf;font-weight:600}
+.plus{margin-top:16px;padding:9px 16px;border:0;border-radius:8px;background:#e9edf7;color:#131a2b}.plus:hover{background:#dbe2f2}
+footer{padding-top:32px!important;padding-bottom:40px!important;font-size:14px}
+@media(max-width:860px){.goutte{display:none}.tuiles{grid-template-columns:1fr 1fr}.tuiles .carte:nth-child(n+3){grid-column:span 2}#tete{max-width:100%}.deux{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.fiche form{width:100%}.rond{width:60px;height:60px;font-size:34px}.nom{gap:14px}.fiche .encre h1{font-size:40px}.tuiles .carte{padding:16px}.tuiles .gros{font-size:34px}.anneau{width:40px;height:40px}.faits{gap:14px 32px}.faits .gros{font-size:36px}}
 </style></head><body>
-<header><div><a href="#">Fiche de duel</a><form id="f"><input id="q" aria-label="Pseudo du Play Hub" placeholder="Ton pseudo" autocomplete="off"><button>Voir mes stats</button></form></div></header>
-<main id="m"></main><footer class="gris" id="pied"></footer>
+<header><div class="c"><a href="#"><svg viewBox="0 0 20 26" aria-hidden="true"><path fill="#ffc83d" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>Fiche de duel</a><div id="tete"><form id="f"><input id="q" aria-label="Pseudo du Play Hub" placeholder="Ton pseudo" autocomplete="off"><button>Voir mes stats</button></form></div></div></header>
+<main id="m"></main><footer class="gris c" id="pied"></footer>
 <script id="d" type="application/json">@@DONNEES@@</script>
 <script>
 const D=JSON.parse(document.getElementById("d").textContent),$=i=>document.getElementById(i);
@@ -67,27 +82,31 @@ const rang=r=>r==1?"1er":r+"e",pc=(v,t)=>t?Math.round(100*v/t)+" %":"–",s=(n,m
 D.t.sort((a,b)=>(b[1]||"").localeCompare(a[1]||""));
 const nb=D.t.reduce((a,t)=>a+t[5].length,0);
 $("pied").textContent=`${s(D.t.length,"tournoi")} du Québec, ${s(nb,"match")}, du ${jour(D.debut)} au ${jour(D.maj)}. Site de fans, non affilié à Disney ni à Ravensburger. Les résultats viennent du Play Hub et peuvent contenir des erreurs.`;
-function accueil(msg){$("m").innerHTML=`<h1>Combien de Top 1&nbsp;?</h1><p>Écris ton pseudo du Play Hub pour voir tes victoires, tes classements et ton bilan contre chaque joueur.</p>${msg||""}`}
+const vague='<svg class="vague" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#eef1f9" d="M0 38C180 4 330 6 520 32s330 38 520 12 290-34 400-14v40H0z"/></svg>';
+function accueil(msg){$("tete").append($("f"));document.body.className="";const k=(n,m)=>`<div><span class="gros">${n.toLocaleString("fr-CA")}</span>${m}</div>`;
+$("m").innerHTML=`<section class="encre"><div class="c"><svg class="goutte" viewBox="0 0 200 230" aria-hidden="true"><path fill="#ffc83d" d="M100 5C76 70 20 100 20 148a80 80 0 0 0 160 0C180 100 124 70 100 5z"/><text x="100" y="190" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="120" fill="#10162a">1</text></svg><h1>Combien de <em>Top 1</em>&nbsp;?</h1><p>Écris ton pseudo du Play Hub pour voir tes victoires, tes classements et ton bilan contre chaque joueur.</p><div id="ici"></div></div>${vague}</section><div class="c">${msg?`<section class="carte rep" aria-live="polite">${msg}</section>`:""}<div class="faits">${k(D.t.length,"tournois du Québec")}${k(nb,"matchs")}${k(Object.keys(D.j).length,"joueurs")}</div></div>`;$("ici").append($("f"))}
 function chercher(q){const n=norm(q);if(!n)return accueil();const t=Object.entries(D.j).map(([i,x])=>[i,x,norm(x)]);
 let r=t.filter(x=>x[2]==n);if(!r.length)r=t.filter(x=>x[2].includes(n));
 const mots=q.split(/[\s_.-]+/).map(norm).filter(x=>x.length>3);let proche=false;if(!r.length){r=t.filter(x=>mots.some(k=>x[2].includes(k)));proche=r.length>0}
 if(r.length==1&&!proche)return void(location.hash="j"+r[0][0]);
 accueil(r.length?`<h2>${proche?"Aucun résultat exact. Noms qui ressemblent":"Plusieurs joueurs possibles"}</h2><ul class="choix">${r.slice(0,40).map(x=>`<li><a href="#j${x[0]}">${h(x[1])}</a> <span class="gris">${s(D.t.filter(t=>t[4].some(y=>y[0]==x[0])||t[5].some(y=>y[0]==x[0]||y[1]==x[0])).length,"tournoi")}</span></li>`).join("")}</ul>${r.length>40?"<p>Écris un pseudo plus précis pour voir les autres.</p>":""}`:`<p><strong>Aucun joueur trouvé pour «&nbsp;${h(q)}&nbsp;».</strong> Le site contient ${s(D.t.length,"tournoi")}, du ${jour(D.debut)} au ${jour(D.maj)}. Si tu n’as joué dans aucun d’eux, tu n’apparais pas encore. Certains joueurs sont inscrits avec leur prénom et une initiale, comme «&nbsp;Alex B&nbsp;».</p>`)}
 function profil(id){if(!D.j[id])return accueil("<p><strong>Ce joueur n’est pas dans la base.</strong></p>");
-const adv=new Map,T=[];let V=0,P=0,N=0,t1=0,t4=0;
-for(const t of D.t){const c=t[4].find(x=>x[0]==id);let v=0,p=0,n=0,la=!!c;
+const adv=new Map,T=[],F=[];let V=0,P=0,N=0,t1=0,t4=0;
+for(const t of D.t){const c=t[4].find(x=>x[0]==id);let v=0,p=0,n=0,la=!!c,z=[];
 for(const m of t[5]){const g=m[0]==id;if(!g&&m[1]!=id)continue;la=true;const o=g?m[1]:m[0],r=m[2]==0?"n":(m[2]==1)==g?"v":"d";
-r=="v"?v++:r=="d"?p++:n++;if(!adv.has(o))adv.set(o,{o,v:0,d:0,n:0,l:[]});const a=adv.get(o);a[r]++;a.l.push([r,m[3],m[4],t[1]])}
-if(la){T.push([t,c&&c[1],v,p,n]);V+=v;P+=p;N+=n;if(c&&c[1]==1)t1++;if(c&&c[1]<=4)t4++}}
+r=="v"?v++:r=="d"?p++:n++;if(!adv.has(o))adv.set(o,{o,v:0,d:0,n:0,l:[]});const a=adv.get(o);a[r]++;z.unshift(r);a.l.push([r,m[3],m[4],t[1]])}
+if(la){F.push(...z);T.push([t,c&&c[1],v,p,n]);V+=v;P+=p;N+=n;if(c&&c[1]==1)t1++;if(c&&c[1]<=4)t4++}}
 const A=[...adv.values()].sort((a,b)=>b.l.length-a.l.length||b.v-a.v),tot=V+P+N;let ouvert=10,ot=10;
-$("m").innerHTML=`<h1>${h(nom(id))}</h1><div class="gris">${s(T.length,"tournoi")}, ${s(tot,"match")}</div>
-<div class="tuiles"><div class="carte nuit"><div class="gros or">${t1}</div>fois Top 1</div><div class="carte"><div class="gros">${t4}</div><span class="gris">fois dans le Top 4</span></div><div class="carte"><div class="gros">${pc(V,tot)}</div><span class="gris">de matchs gagnés</span></div><div class="carte"><div class="gros">${V} – ${P} – ${N}</div><span class="gris">victoires, défaites, nulles</span></div></div>
+$("tete").append($("f"));document.body.className="fiche";
+$("m").innerHTML=`<section class="encre"><div class="c"><div class="nom"><div class="rond gros" aria-hidden="true">${h([...nom(id)][0].toUpperCase())}</div><div><h1>${h(nom(id))}</h1><div class="gris">${s(T.length,"tournoi")}, ${s(tot,"match")}</div></div></div></div>${vague}</section><div class="c">
+<div class="tuiles"><div class="carte or"><div class="gros">${t1}</div><span class="gris">fois Top 1</span></div><div class="carte"><div class="gros">${t4}</div><span class="gris">fois dans le Top 4</span></div><div class="carte taux"><div><div class="gros">${pc(V,tot)}</div><span class="gris">de matchs gagnés</span></div><div class="anneau" style="--p:${tot?100*V/tot:0}%" aria-hidden="true"></div></div><div class="carte"><div class="gros">${V} – ${P} – ${N}</div><span class="gris">victoires, défaites, nulles</span></div></div>
+${F.length?`<section class="carte forme"><b>Derniers matchs, du plus récent au plus ancien</b>${F.slice(0,12).map(x=>`<i class="${{v:"v",d:"d",n:"e"}[x]}" title="${{v:"Victoire",d:"Défaite",n:"Nulle"}[x]}">${x.toUpperCase()}</i>`).join("")}</section>`:""}
 <div class="deux"><section class="carte"><h2>Contre qui tu gagnes, contre qui tu perds</h2><div id="adv"></div></section><section class="carte nuit" id="duel" aria-live="polite"></section></div>
-<section class="carte"><h2>Derniers tournois</h2><div id="tour"></div></section>`;
+<section class="carte"><h2>Derniers tournois</h2><div id="tour"></div></section></div>`;
 const duel=a=>{$("duel").innerHTML=a?`<h2>Toi contre ${h(nom(a.o))}</h2><div class="gros">${a.v} – ${a.d}</div><div class="gris" style="margin-bottom:12px">${a.n?s(a.n,"nulle")+", ":""}${s(a.l.length,"match")}</div>`+a.l.slice(0,8).map(l=>`<p><b>${{v:"Victoire",d:"Défaite",n:"Nulle"}[l[0]]}${l[1]!=null&&l[2]!=null&&l[0]!="n"?" "+(l[0]=="v"?l[1]+" – "+l[2]:l[2]+" – "+l[1]):""}</b><span class="gris">${jour(l[3])}</span></p>`).join(""):"<h2>Aucun duel</h2>Aucun match avec résultat pour l’instant."};
 const ra=()=>{$("adv").innerHTML=A.length?`<div class="defile"><table><tr><th>Adversaire</th><th>Matchs</th><th>V – D – N</th><th>Répartition</th><th>Victoires</th></tr>${A.slice(0,ouvert).map((a,i)=>`<tr><td><button class="lien" data-i="${i}">${h(nom(a.o))}</button></td><td class="n">${a.l.length}</td><td class="n">${a.v} – ${a.d} – ${a.n}</td><td><div class="barre" aria-hidden="true">${["v","n","d"].map((k,x)=>a[k]?`<i class="${"ved"[x]}" style="flex:${a[k]}"></i>`:"").join("")}</div></td><td class="n">${pc(a.v,a.l.length)}</td></tr>`).join("")}</table></div><div class="leg"><i class="v"></i>Victoires<i class="e"></i>Nulles<i class="d"></i>Défaites</div>${A.length>ouvert?'<button class="plus">Voir tous les adversaires</button>':""}`:"Aucun match avec résultat pour l’instant.";
 $("adv").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.i)duel(A[b.dataset.i]);else{ouvert=1e9;ra()}}};
-const rt=()=>{$("tour").innerHTML=`<div class="defile"><table><tr><th>Tournoi</th><th>Date</th><th>Rang</th><th>Bilan</th></tr>${T.slice(0,ot).map(([t,r,v,p,n])=>`<tr><td><b>${h(t[0])}</b><br><span class="gris">${h([t[2],t[3]].filter(Boolean).join(", "))}</span></td><td class="n">${jour(t[1])}</td><td class="n">${r?`<b>${rang(r)}</b> sur ${t[4].length}`:"–"}</td><td class="n">${v} – ${p} – ${n}</td></tr>`).join("")}</table></div>${T.length>ot?'<button class="plus">Voir tous les tournois</button>':""}`;const b=$("tour").querySelector("button");if(b)b.onclick=()=>{ot=1e9;rt()}};
+const rt=()=>{$("tour").innerHTML=`<div class="defile"><table><tr><th>Tournoi</th><th>Date</th><th>Rang</th><th>Bilan</th></tr>${T.slice(0,ot).map(([t,r,v,p,n])=>`<tr><td><b>${h(t[0])}</b><br><span class="gris">${h([t[2],t[3]].filter(Boolean).join(", "))}</span></td><td class="n">${jour(t[1])}</td><td class="n">${r?`<b class="r r${r}">${rang(r)}</b> sur ${t[4].length}`:"–"}</td><td class="n">${v} – ${p} – ${n}</td></tr>`).join("")}</table></div>${T.length>ot?'<button class="plus">Voir tous les tournois</button>':""}`;const b=$("tour").querySelector("button");if(b)b.onclick=()=>{ot=1e9;rt()}};
 ra();rt();duel(A[0]);scrollTo(0,0)}
 const route=()=>{const m=location.hash.match(/^#j(\d+)$/);m?profil(m[1]):accueil()};
 $("f").onsubmit=e=>{e.preventDefault();chercher($("q").value)};addEventListener("hashchange",route);route();
