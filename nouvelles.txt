@@ -11,21 +11,31 @@ Ce qu'on y voit :
 Dates à retenir : avant-première dès le 5 février 2027 et sortie le 12 février 2027.
 ---
 Date: 2026-12-27
-Titre: C'est quoi, un Local Qualifier (LQ) ?
-Texte: Nouveauté de la saison : certains Set Championships donnent maintenant accès à un Local Qualifier. Sur le Play Hub, ils portent le nom de « LQ Set Championship ».
+Titre: 🏆 Nouveauté de la saison : les Set Championships qualificatifs !
+Texte: Cette saison, certains Set Championships offriront désormais la possibilité de se qualifier pour un Local Qualifier ! Sur le Play Hub, ces événements porteront le nom de « LQ Set Championship ».
 
-Quelles boutiques ? Seulement les boutiques de niveau Legendary qui en ont fait la demande.
+## Quelles boutiques pourront en organiser ?
+Seules les boutiques ayant atteint le niveau Legendary et ayant fait la demande pourront proposer ce type d'événement.
 
-Ça reste un Set Championship, avec les mêmes prix, plus les invitations :
-• Tout le monde : la carte promo non foil
-• Top 8 : la carte promo foil
+Il s'agit essentiellement d'un Set Championship classique, avec les mêmes récompenses, mais avec un enjeu supplémentaire : des invitations pour la prochaine étape du circuit compétitif !
+
+## Les récompenses
+• Participation : la carte promotionnelle non foil
+• Top 8 : la carte promotionnelle foil
 • Top 2 : une invitation au Local Qualifier
-• Top 1 : le playmat
-Les prix peuvent varier selon la boutique.
+• Champion : le playmat
 
-Le parcours, étape par étape :
-1. Local Qualifier Set Championship, en boutique : 2 invitations pour le Qualifier
-2. Tournoi Qualifier : 1 invitation pour le North American Championship (NACC)
+Les récompenses matérielles peuvent varier d'une boutique à l'autre.
 
-Rumeur à suivre : dans des groupes européens, on lit qu'il faudrait au moins 20 joueurs pour que les invitations comptent. Rien d'officiel pour l'instant.
+## Le parcours vers les Championnats nord-américains
+Étape 1 – LQ Set Championship (en boutique)
+Les deux finalistes remportent une invitation pour le Local Qualifier.
+
+Étape 2 – Local Qualifier
+Le grand gagnant obtient son invitation pour le North American Championship (NACC).
+
+## Une rumeur à surveiller
+Des discussions dans certains groupes européens mentionnent qu'un minimum de 20 joueurs serait nécessaire pour que les invitations soient valides. Pour l'instant, aucune confirmation officielle n'a été communiquée à ce sujet. Il faudra donc attendre une clarification avant de tirer des conclusions.
+
+Bref, voilà une belle occasion supplémentaire de se qualifier pour les Championnats nord-américains, tout en ajoutant un peu plus d'enjeu à nos Set Championships locaux !
 Lien: https://lorcanaqc.github.io/#local-qualifiers
