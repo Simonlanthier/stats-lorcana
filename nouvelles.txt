@@ -23,7 +23,10 @@ Qu'est-ce qu'on gagne ? Ça reste un Set Championship, avec les mêmes prix, plu
 • Top 2 : une invitation au Local Qualifier
 Les prix peuvent varier selon la boutique.
 
-Et ensuite ? Le gagnant du Local Qualifier obtient sa place au championnat de sa région, le North American Championship pour nous.
+Le parcours, étape par étape :
+1. LQ Set Championship, en boutique : 2 invitations pour le Local Qualifier
+2. Local Qualifier : 1 invitation pour le North American Championship (NACC)
+3. NACC : le championnat nord-américain
 
 Rumeur à suivre : dans des groupes européens, on lit qu'il faudrait au moins 20 joueurs pour que les invitations comptent. Rien d'officiel pour l'instant. Demande à ta boutique avant de t'inscrire.
 Lien: https://lorcanaqc.github.io/#local-qualifiers
