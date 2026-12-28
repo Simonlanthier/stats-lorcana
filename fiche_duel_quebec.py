@@ -15,7 +15,9 @@ API non officielle : elle peut changer sans avertissement.
 """
 import argparse, json, os, re, sqlite3, sys, time
 import urllib.error, urllib.parse, urllib.request
+import html, xml.etree.ElementTree as ET
 from datetime import date, timedelta
+from email.utils import parsedate_to_datetime
 
 API = os.environ.get("PLAYHUB_API", "https://api.cloudflare.ravensburgerplay.com/hydraproxy/api/v2")
 PAUSE = float(os.environ.get("PLAYHUB_PAUSE", "0.4"))  # secondes entre deux requêtes
@@ -196,8 +198,44 @@ def codes_postaux():
         return {}
 
 
+# Flux RSS publics. On garde seulement le titre, la date et le lien vers l'article.
+FLUX = {
+    "Laughing Place": "https://www.laughingplace.com/tag/disney-lorcana/feed/",
+    "Wargamer": "https://www.wargamer.com/disney-lorcana/feed",
+    "Bleeding Cool": "https://bleedingcool.com/tag/disney-lorcana/feed/",
+    "Lorcana Player": "https://lorcanaplayer.com/news/feed/",
+}
+
+def actualites():
+    """Écrit actualites.json. Un flux en panne est ignoré."""
+    vus, liste = set(), []
+    for source, url in FLUX.items():
+        site = urllib.parse.urlparse(url).netloc.removeprefix("www.")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "fiche-de-duel/0.1 (+https://lorcanaqc.github.io)"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                articles = ET.fromstring(r.read(5_000_000)).iter("item")
+            nb = 0
+            for x in articles:
+                titre, lien = " ".join(html.unescape(x.findtext("title") or "").split()), (x.findtext("link") or "").strip()
+                u = urllib.parse.urlparse(lien)
+                if not titre or u.scheme != "https" or u.netloc.removeprefix("www.") != site or lien in vus:
+                    continue
+                vus.add(lien)
+                liste.append({"titre": titre, "lien": lien, "source": source,
+                              "date": parsedate_to_datetime(x.findtext("pubDate")).date().isoformat()})
+                nb += 1
+            print(f"Actualités, {source} : {nb}")
+        except (OSError, ValueError, TypeError, ET.ParseError) as e:
+            print(f"Actualités, {source} indisponible : {e}")
+    liste.sort(key=lambda n: n["date"], reverse=True)
+    with open("actualites.json", "w", encoding="utf-8") as f:
+        json.dump(liste[:15], f, ensure_ascii=False)
+
+
 def avenir(db, a):
-    """Écrit a_venir.json, lu par generer_site.py."""
+    """Écrit actualites.json et a_venir.json, lus par generer_site.py."""
+    actualites()
     trouves = {}
     for _, lat, lon, rayon in CENTRES:
         for ev in pages("/events/", {
