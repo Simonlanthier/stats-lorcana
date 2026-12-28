@@ -1,6 +1,6 @@
 # Joueur | National ou LQ | tournoi (facultatif) | date AAAA-MM-JJ (facultative)
 Nicolas Beland | European Championship | DLC Londres | 2026-11-15
-Justin Cassir | North American Championship
+Justin Cassir = CASJ | North American Championship | DLC Tampa | 2026-12-18
 À venir | LQ | Premiers LQ, dès le 2 janvier
 À venir | LQ | Premiers LQ, dès le 2 janvier
 À venir | LQ | Premiers LQ, dès le 2 janvier
