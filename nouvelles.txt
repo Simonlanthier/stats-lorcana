@@ -16,17 +16,16 @@ Texte: Nouveauté de la saison : certains Set Championships donnent maintenant a
 
 Quelles boutiques ? Seulement les boutiques de niveau Legendary qui en ont fait la demande.
 
-Qu'est-ce qu'on gagne ? Ça reste un Set Championship, avec les mêmes prix, plus les invitations :
+Ça reste un Set Championship, avec les mêmes prix, plus les invitations :
 • Tout le monde : la carte promo non foil
 • Top 8 : la carte promo foil
-• Top 1 : le playmat
 • Top 2 : une invitation au Local Qualifier
+• Top 1 : le playmat
 Les prix peuvent varier selon la boutique.
 
 Le parcours, étape par étape :
-1. LQ Set Championship, en boutique : 2 invitations pour le Local Qualifier
-2. Local Qualifier : 1 invitation pour le North American Championship (NACC)
-3. NACC : le championnat nord-américain
+1. Local Qualifier Set Championship, en boutique : 2 invitations pour le Qualifier
+2. Tournoi Qualifier : 1 invitation pour le North American Championship (NACC)
 
-Rumeur à suivre : dans des groupes européens, on lit qu'il faudrait au moins 20 joueurs pour que les invitations comptent. Rien d'officiel pour l'instant. Demande à ta boutique avant de t'inscrire.
+Rumeur à suivre : dans des groupes européens, on lit qu'il faudrait au moins 20 joueurs pour que les invitations comptent. Rien d'officiel pour l'instant.
 Lien: https://lorcanaqc.github.io/#local-qualifiers
