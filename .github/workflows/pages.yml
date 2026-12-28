@@ -6,7 +6,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: [".github/workflows/pages.yml", "generer_site.py", "fiche_duel_quebec.py", "retraits.txt"]
+    paths: [".github/workflows/pages.yml", "generer_site.py", "fiche_duel_quebec.py", "retraits.txt", "nouvelles.txt", "invitations.txt"]
   workflow_dispatch:
 
 permissions:
