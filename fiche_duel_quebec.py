@@ -180,6 +180,22 @@ def type_avenir(ev):
     return None
 
 
+# Position approximative de chaque secteur postal (3 premiers caractères). Source : GeoNames, CC BY 4.0.
+CODES_POSTAUX = os.environ.get("CODES_POSTAUX", "https://raw.githubusercontent.com/symerio/postal-codes-data/"
+                               "3a94317a6192e7e576c078538dfe665048d42edf/data/geonames/CA.txt")
+
+def codes_postaux():
+    """Secteurs du Québec et d'Ottawa. Vide si la source ne répond pas : la page cache alors la distance."""
+    try:
+        with urllib.request.urlopen(CODES_POSTAUX, timeout=30) as r:
+            lignes = [l.split("\t") for l in r.read().decode("utf-8").splitlines()]
+        return {l[1]: [round(float(l[9]), 3), round(float(l[10]), 3)] for l in lignes
+                if len(l) > 10 and re.fullmatch(r"[GHJ]\d[A-Z]|K[124][A-Z]", l[1])}
+    except (OSError, ValueError) as e:
+        print(f"Codes postaux indisponibles : {e}")
+        return {}
+
+
 def avenir(db, a):
     """Écrit a_venir.json, lu par generer_site.py."""
     trouves = {}
@@ -198,10 +214,11 @@ def avenir(db, a):
                 "fuseau": ev.get("timezone") or "America/Toronto", "magasin": mag.get("name"),
                 "ville": (ville.group(1) if ville else mag.get("city") or "").title(),
                 "prix": ev.get("cost_in_cents"), "inscrits": ev.get("registered_user_count"),
-                "places": ev.get("capacity")}
+                "places": ev.get("capacity"),
+                "lat": ev.get("latitude") or mag.get("latitude"), "lon": ev.get("longitude") or mag.get("longitude")}
     liste = sorted(trouves.values(), key=lambda e: e["debut"])
     with open("a_venir.json", "w", encoding="utf-8") as f:
-        json.dump({"maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "t": liste}, f, ensure_ascii=False)
+        json.dump({"maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "t": liste, "cp": codes_postaux()}, f, ensure_ascii=False)
     print(f"{len(liste)} tournois à venir : {sum(e['type'] == 'LQ' for e in liste)} LQ, "
           f"{sum(e['type'] == 'SC' for e in liste)} Set Championships")
 
