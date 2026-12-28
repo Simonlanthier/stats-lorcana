@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS joueurs(id INTEGER PRIMARY KEY, nom TEXT, vu_le TEXT)
 CREATE TABLE IF NOT EXISTS classements(tournoi INTEGER, joueur INTEGER, rang INTEGER, PRIMARY KEY(tournoi, joueur));
 CREATE TABLE IF NOT EXISTS matchs(id INTEGER PRIMARY KEY, tournoi INTEGER, ronde INTEGER, j1 INTEGER, j2 INTEGER,
   resultat TEXT, gagnant INTEGER, parties_gagnant INTEGER, parties_perdant INTEGER);
+CREATE TABLE IF NOT EXISTS exterieur(tournoi INTEGER PRIMARY KEY, date TEXT, joueurs INTEGER, genre TEXT);
 CREATE INDEX IF NOT EXISTS i1 ON matchs(j1);
 CREATE INDEX IF NOT EXISTS i2 ON matchs(j2);
 """
@@ -102,8 +103,9 @@ def nom_de(x):
     return x.get("player_name") or x.get("username") or x.get("display_name")
 
 
-def importer_tournoi(db, ev):
-    """Renvoie (nb de matchs, nb de résultats illisibles). Tout est écrit d'un coup, ou rien."""
+def importer_tournoi(db, ev, connus=None):
+    """Renvoie (nb de matchs, nb de résultats illisibles). Tout est écrit d'un coup, ou rien.
+    Avec connus, garde seulement ces joueurs ; leurs autres adversaires deviennent le joueur 0."""
     det = get(f"/events/{ev['id']}/")
     rondes = [r for ph in det.get("tournament_phases") or [] for r in ph.get("rounds") or []]
     jour = (det.get("start_datetime") or ev.get("start_datetime") or "")[:10]
@@ -152,6 +154,13 @@ def importer_tournoi(db, ev):
             break
 
     mag = det.get("store") or ev.get("store") or {}
+    if connus is not None:
+        ev["total"] = len(set(noms) | set(rangs))
+        garde = lambda i: i if i is None or i in connus else 0
+        matchs = [(m[0], m[1], m[2], garde(m[3]), garde(m[4]), m[5], garde(m[6]), m[7], m[8])
+                  for m in matchs if m[3] in connus or m[4] in connus]
+        rangs = {p: r for p, r in rangs.items() if p in connus}
+        noms = {p: n for p, n in noms.items() if p in connus}
     with db:
         db.execute("INSERT OR REPLACE INTO tournois VALUES(?,?,?,?,?,?)", (
             ev["id"], det.get("name") or ev.get("name"), jour, mag.get("name"), mag.get("city"),
@@ -261,6 +270,56 @@ def avenir(db, a):
           f"{sum(e['type'] == 'SC' for e in liste)} Set Championships")
 
 
+# Grands tournois hors Québec : DLC, leurs side events et CCQ, trouvés par leur nom ou leur organisateur.
+NOMS_EXT = ("CCQ", "Championship Qualif", "Lorcana Challenge", "DLC")
+ORGANISATEURS = (17203, 19463)  # Pastimes Events, Fanfinity
+MOTIF_EXT = re.compile(r"\bCCQ\b|championship qualif|\bDLC\b|disney lorcana challenge", re.I)
+
+def genre_ext(nom, total):
+    if re.search(r"side event", nom, re.I):
+        return "Side event"
+    if re.search(r"\bCCQ\b|championship qualif", nom, re.I):
+        return "CCQ"
+    if re.search(r"main event", nom, re.I) or total >= 300 and not re.search(r"\d\s*(am|pm)\b", nom, re.I):
+        return "DLC"
+    return "Side event"
+
+
+def importer_exterieur(db, a):
+    """Garde seulement les joueurs déjà vus dans un tournoi du Québec : aucun nouveau joueur n'est ajouté."""
+    connus = {r[0] for r in db.execute("SELECT id FROM joueurs")}
+    recent = (date.today() - timedelta(days=a.relire)).isoformat()
+    faits = {r[0] for r in db.execute("SELECT tournoi FROM exterieur WHERE date < ?", (recent,))}
+    faits |= {r[0] for r in db.execute("SELECT id FROM tournois WHERE id NOT IN (SELECT tournoi FROM exterieur)")}
+    trouves = {}
+    for filtre in [{"name": n} for n in NOMS_EXT] + [{"store": s} for s in ORGANISATEURS]:
+        for ev in pages("/events/", {"game_slug": "disney-lorcana", "display_statuses": "past",
+                                     "start_date_after": "2025-06-01T00:00:00Z",
+                                     "start_date_before": f"{date.today()}T23:59:59Z", **filtre}):
+            if ("store" in filtre or MOTIF_EXT.search(ev.get("name") or "")) and not au_quebec(ev) and not exclu(ev):
+                trouves[ev["id"]] = ev
+    liste = sorted((e for i, e in trouves.items() if i not in faits),
+                   key=lambda e: e.get("starting_player_count") or 0, reverse=True)
+    print(f"Hors Québec : {len(trouves)} DLC, side events et CCQ, {len(liste)} à lire.", flush=True)
+    for n, ev in enumerate(liste, 1):
+        jour, nom = (ev.get("start_datetime") or "")[:10], ev.get("name") or ""
+        try:
+            # La première ronde suffit pour savoir si un joueur connu a participé.
+            rondes = [r for ph in get(f"/events/{ev['id']}/").get("tournament_phases") or [] for r in ph.get("rounds") or []]
+            ici = set()
+            for m in pages(f"/tournament-rounds/{rondes[0]['id']}/matches/paginated/") if rondes else ():
+                ici |= {(x.get("player") or {}).get("id") for x in m.get("player_match_relationships") or []}
+            ev["total"] = len(ici)
+            if ici & connus:
+                nb, _ = importer_tournoi(db, ev, connus)
+                print(f"[{n}/{len(liste)}] {jour} {nom} : {nb} matchs de {len(ici & connus)} joueurs connus", flush=True)
+            with db:
+                db.execute("INSERT OR REPLACE INTO exterieur VALUES(?,?,?,?)",
+                           (ev["id"], jour, ev["total"], genre_ext(nom, ev["total"])))
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            print(f"[{n}/{len(liste)}] ÉCHEC {nom} : {e}", flush=True)
+
+
 def importer(db, a):
     with db:
         for x in EXCLUS:
@@ -304,6 +363,7 @@ def importer(db, a):
         print(f"Attention : {total_illisibles} matchs sans résultat lisible, exclus des stats.")
     if echecs:
         print(f"{echecs} tournois en échec. Relance la même commande pour réessayer.")
+    importer_exterieur(db, a)
 
 
 def joueur(db, a):
