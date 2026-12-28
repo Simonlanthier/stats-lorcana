@@ -44,6 +44,37 @@ if os.path.exists("a_venir.json"):  # écrit par « fiche_duel_quebec.py avenir 
     with open("a_venir.json", encoding="utf-8") as f:
         donnees["av"] = json.load(f)
 
+def nouvelles():
+    """nouvelles.txt : champs Date, Titre, Lien (facultatif) et Texte. Une ligne --- entre deux nouvelles."""
+    liste = []
+    for bloc in re.split(r"(?m)^---+\s*$", open("nouvelles.txt", encoding="utf-8-sig").read()):
+        n, champ = {}, None
+        for ligne in bloc.strip().splitlines():
+            m = re.match(r"(Date|Titre|Lien|Texte)\s*:\s*(.*)", ligne, re.I)
+            if m:
+                champ, ligne = m[1].lower(), m[2]
+            if champ:
+                n[champ] = (n[champ] + "\n" + ligne) if champ in n else ligne
+        if n.get("titre"):
+            lien = n.get("lien", "").strip()
+            liste.append({"date": n.get("date", "").strip(), "titre": n["titre"].strip(),
+                          "texte": n.get("texte", "").strip(), "lien": lien if lien.startswith("https://") else ""})
+    return sorted(liste, key=lambda n: n["date"], reverse=True)
+
+def invitations():
+    """invitations.txt : une ligne par joueur. Joueur | National ou LQ | tournoi (facultatif) | date (facultative)."""
+    liste = []
+    for ligne in open("invitations.txt", encoding="utf-8-sig"):
+        c = [x.strip() for x in ligne.split("|")] + ["", "", ""]
+        if c[0] and not c[0].startswith("#"):
+            liste.append(c[:4])
+    return sorted(liste, key=lambda i: i[3], reverse=True)
+
+if os.path.exists("nouvelles.txt"):
+    donnees["nv"] = nouvelles()
+if os.path.exists("invitations.txt"):
+    donnees["inv"] = invitations()
+
 PAGE = r"""<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Fiche de duel</title>
@@ -87,7 +118,7 @@ header .menu{font:600 16px Barlow,sans-serif;padding:8px 14px;border-radius:8px;
 .filtres{display:flex;flex-wrap:wrap;align-items:end;gap:14px;margin-bottom:12px}.filtres label{font-size:14px;font-weight:600;color:#525c73}.filtres input,.filtres select{display:block;width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid #b9c2d6;border-radius:8px;background:#fff;color:#131a2b;font:16px Barlow,sans-serif}.filtres .f-cp{width:120px}.filtres .f-ou{flex:1 1 180px}#combien{margin:0 0 4px}
 .av{width:100%}.av a{color:#1f4fbf;font-weight:600;text-decoration:none}.av a:hover{text-decoration:underline}.plein{color:#a83c00;font-weight:600}.sites{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}.sites a{display:grid;align-content:center;justify-items:center;gap:8px;height:100%;min-height:150px;padding:22px;border-radius:14px;border-bottom:5px solid var(--c);background:#10162a;color:#fff;text-align:center;text-decoration:none;box-shadow:0 8px 24px #131a2b26;transition:transform .15s,background .15s}.sites a:hover{background:#1b2547;transform:translateY(-3px)}.sites b{font:700 32px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}.sites span{color:#c9d2e8;font-size:16px}@media(prefers-reduced-motion:reduce){.sites a{transition:none}.sites a:hover{transform:none}}
 .lien-av{margin-top:16px}.lien-av a{color:#1f4fbf;font-weight:600}
-.nouv{list-style:none;margin:0;padding:0}.nouv li{padding:13px 0;border-top:1px solid #e4e9f4}.nouv li:first-child{border:0;padding-top:0}.nouv a{color:#1f4fbf;font-weight:600;text-decoration:none;overflow-wrap:anywhere}.nouv a:hover{text-decoration:underline}.nouv.gros-titres a{font-size:19px;line-height:1.35}.nouv .gris{display:block;font-size:15px}.actu{margin-top:-56px;position:relative}
+.nouv{list-style:none;margin:0;padding:0}.nouv li{padding:13px 0;border-top:1px solid #e4e9f4}.nouv li:first-child{border:0;padding-top:0}.nouv a{color:#1f4fbf;font-weight:600;text-decoration:none;overflow-wrap:anywhere}.nouv a:hover{text-decoration:underline}.nouv.gros-titres a{font-size:19px;line-height:1.35}.nouv .gris{display:block;font-size:15px}.nouv h3{margin:0;font-size:22px;line-height:1.25}.nouv p{margin:8px 0;white-space:pre-line;overflow-wrap:anywhere}.nat{background:#ffc83d}.inlq{background:#1f4fbf;color:#fff}.nouv .r{margin-left:6px;font-size:14px;font-weight:600}.actu{margin-top:-56px;position:relative}
 .voir{margin-top:14px;padding:9px 16px;border:0;border-radius:8px;background:#ffc83d;color:#131a2b}.voir:hover{background:#ffd976}
 .champ{margin-bottom:16px;scroll-margin-top:16px}.champ summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}.champ summary::-webkit-details-marker{display:none}.champ h2{margin:0}.champ summary::after{content:"";width:10px;height:10px;margin:0 6px 4px auto;border:solid #1f4fbf;border-width:0 3px 3px 0;transform:rotate(45deg)}.champ[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}.champ .defile,.champ p{margin:12px 0 0}
 .plus{margin-top:16px;padding:9px 16px;border:0;border-radius:8px;background:#e9edf7;color:#131a2b}.plus:hover{background:#dbe2f2}
@@ -137,8 +168,9 @@ $("av").innerHTML=(l.length?lignesAv(l):`<p>${!D.av?"La liste n’est pas dispon
 $("m").querySelector(".filtres").oninput=dessine;dessine();scrollTo(0,0)}
 function accueil(msg){$("tete").append($("f"));document.body.className="fiche";
 if(msg){$("m").innerHTML=`<section class="encre"><div class="c"><h1>Recherche</h1></div>${vague}</section><div class="c"><section class="carte rep" aria-live="polite">${msg}</section></div>`;return scrollTo(0,0)}
-const gagnants=D.t.filter(t=>t[4].length>=8&&t[4].some(r=>r[1]==1&&D.j[r[0]])).slice(0,8),ac=D.ac||[];
-$("m").innerHTML=`<section class="encre"><div class="c"><h1>Actualité Lorcana</h1><p>Les nouvelles du jeu et les derniers résultats du Québec. Pour voir tes stats, écris ton pseudo du Play Hub en haut.</p></div>${vague}</section><div class="c"><div class="deux actu"><section class="carte"><h2>Dans le monde</h2>${ac.length?`<ul class="nouv gros-titres">${ac.map(n=>`<li><a href="${h(n.lien)}" target="_blank" rel="noopener" lang="en">${h(n.titre)}</a><span class="gris">${h(n.source)}, ${jour(n.date)}</span></li>`).join("")}</ul><p class="gris leg">Articles en anglais. Chaque titre ouvre le site qui l’a publié.</p>`:"<p>Les nouvelles ne sont pas disponibles pour l’instant.</p>"}<div class="lien-av"><a href="https://disneylorcana.com/en/news/" target="_blank" rel="noopener">Voir les nouvelles officielles de Disney Lorcana</a></div></section><section class="carte"><h2>Derniers gagnants au Québec</h2><ul class="nouv">${gagnants.map(t=>{const g=t[4].find(r=>r[1]==1)[0];return `<li><a href="#j${g}">${h(nom(g))}</a><span class="gris">${h(t[0])}<br>${h(t[2])}, ${jour(t[1])}, ${s(t[4].length,"joueur")}</span></li>`}).join("")}</ul></section></div></div>`}
+const gagnants=D.t.filter(t=>t[4].length>=8&&t[4].some(r=>r[1]==1&&D.j[r[0]])).slice(0,8),ac=D.ac||[],nv=D.nv||[],inv=D.inv||[];
+const joueur=p=>{const q=norm(p),l=q?Object.entries(D.j).filter(x=>norm(x[1])==q):[];return l.length==1?`<a href="#j${l[0][0]}">${h(p)}</a>`:`<b>${h(p)}</b>`};
+$("m").innerHTML=`<section class="encre"><div class="c"><h1>Actualité Lorcana</h1><p>Les nouvelles du jeu et les derniers résultats du Québec. Pour voir tes stats, écris ton pseudo du Play Hub en haut.</p></div>${vague}</section><div class="c"><div class="deux actu"><section class="carte"><h2>${nv.length?"Nouvelles":"Dans le monde"}</h2>${nv.length?`<ul class="nouv">${nv.map(n=>`<li><h3>${h(n.titre)}</h3>${n.date?`<span class="gris">${jour(n.date)}</span>`:""}${n.texte?`<p>${h(n.texte)}</p>`:""}${n.lien?`<a href="${h(n.lien)}" target="_blank" rel="noopener">En savoir plus</a>`:""}</li>`).join("")}</ul>`:ac.length?`<ul class="nouv gros-titres">${ac.map(n=>`<li><a href="${h(n.lien)}" target="_blank" rel="noopener" lang="en">${h(n.titre)}</a><span class="gris">${h(n.source)}, ${jour(n.date)}</span></li>`).join("")}</ul><p class="gris leg">Articles en anglais. Chaque titre ouvre le site qui l’a publié.</p>`:"<p>Les nouvelles ne sont pas disponibles pour l’instant.</p>"}<div class="lien-av"><a href="https://disneylorcana.com/en/news/" target="_blank" rel="noopener">Voir les nouvelles officielles de Disney Lorcana</a></div></section><section class="carte"><h2>Derniers gagnants au Québec</h2>${inv.length?'<p class="gris" style="margin:0 0 14px">Joueurs invités au National ou à un Local Qualifier (LQ).</p>':""}<ul class="nouv">${inv.length?inv.map(([p,v,t,d])=>`<li>${joueur(p)} <span class="r ${/^lq$/i.test(v)?"inlq":"nat"}">${h(v||"Invitation")}</span>${t||d?`<span class="gris">${h(t)}${t&&d?", ":""}${jour(d)}</span>`:""}</li>`).join(""):gagnants.map(t=>{const g=t[4].find(r=>r[1]==1)[0];return `<li><a href="#j${g}">${h(nom(g))}</a><span class="gris">${h(t[0])}<br>${h(t[2])}, ${jour(t[1])}, ${s(t[4].length,"joueur")}</span></li>`}).join("")}</ul></section></div></div>`}
 function chercher(q){const n=norm(q);if(!n)return accueil();const t=Object.entries(D.j).map(([i,x])=>[i,x,norm(x)]);
 let r=t.filter(x=>x[2]==n);if(!r.length)r=t.filter(x=>x[2].includes(n));
 const mots=q.split(/[\s_.-]+/).map(norm).filter(x=>x.length>3);let proche=false;if(!r.length){r=t.filter(x=>mots.some(k=>x[2].includes(k)));proche=r.length>0}
