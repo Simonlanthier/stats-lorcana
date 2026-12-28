@@ -79,7 +79,7 @@ if os.path.exists("invitations.txt"):
 
 PAGE = r"""<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>LORCANA Qc</title>
+<meta name="robots" content="noindex"><title>LORCANA QC</title>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap");
 *{box-sizing:border-box}body{margin:0;background:#eef1f9;color:#131a2b;font:17px/1.5 Barlow,system-ui,sans-serif}
@@ -129,7 +129,7 @@ footer{padding-top:32px!important;padding-bottom:40px!important;font-size:14px}
 @media(max-width:860px){.goutte{display:none}.tuiles{grid-template-columns:1fr 1fr}.tuiles .carte:nth-child(n+3){grid-column:span 2}#tete{max-width:100%}.deux{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){header a:first-child{width:100%}header>div{justify-content:flex-start}#tete,#tete form{width:100%}.avt tr:first-child{display:none}.avt tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid #e4e9f4}.avt td{border:0;padding:0}.avt .av{grid-column:1/-1;order:-1}.fiche form{width:100%}.rond{width:60px;height:60px;font-size:34px}.nom{gap:14px}.fiche .encre h1{font-size:40px}.tuiles .carte{padding:16px}.tuiles .gros{font-size:34px}.anneau{width:40px;height:40px}.faits{gap:14px 32px}.faits .gros{font-size:36px}}
 </style></head><body>
-<header><div class="c"><a href="#"><svg viewBox="0 0 20 26" aria-hidden="true"><path fill="#ffc83d" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>LORCANA Qc</a><a class="menu" href="#ranking">Ranking</a><a class="menu" href="#set-championships">Set Championships</a><a class="menu" href="#local-qualifiers">Local Qualifiers</a><a class="menu" href="#sites">Sites Lorcana</a><div id="tete"><form id="f"><input id="q" aria-label="Pseudo du Play Hub" placeholder="Ton pseudo" autocomplete="off"><button>Voir mes stats</button></form></div></div></header>
+<header><div class="c"><a href="#"><svg viewBox="0 0 20 26" aria-hidden="true"><path fill="#ffc83d" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>LORCANA QC</a><a class="menu" href="#ranking">Ranking</a><a class="menu" href="#set-championships">Set Championships</a><a class="menu" href="#local-qualifiers">Local Qualifiers</a><a class="menu" href="#sites">Sites Lorcana</a><div id="tete"><form id="f"><input id="q" aria-label="Pseudo du Play Hub" placeholder="Ton pseudo" autocomplete="off"><button>Voir mes stats</button></form></div></div></header>
 <main id="m"></main><footer class="gris c" id="pied"></footer>
 <script id="d" type="application/json">@@DONNEES@@</script>
 <script>
