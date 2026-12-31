@@ -165,6 +165,17 @@ let leaflet;
 const chargeCarte=()=>leaflet??=new Promise((ok,non)=>{const u="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet",c=document.createElement("link"),j=document.createElement("script");
 c.rel="stylesheet";c.href=u+".css";c.integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";j.src=u+".js";j.integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";c.crossOrigin=j.crossOrigin="";
 let n=0;c.onload=j.onload=()=>{if(++n==2)ok()};c.onerror=j.onerror=()=>{leaflet=null;non()};document.head.append(c,j)});
+// Fond de carte OpenFreeMap (gratuit, sans clé), recoloré. En cas de panne : tuiles OpenStreetMap.
+let fond,ouverte;
+const script=(u,i)=>new Promise((ok,non)=>{const j=document.createElement("script");j.src="https://cdn.jsdelivr.net/npm/"+u;j.integrity=i;j.crossOrigin="";j.onload=ok;j.onerror=non;document.head.append(j)});
+const couleurs=s=>{for(const l of s.layers){const i=l.id,met=(k,v)=>{(l.paint??={})[k]=v};
+if(l.type=="background")met("background-color","#c0f2d5");
+else if(l.type=="fill"){if(l.paint)delete l.paint["fill-pattern"];if(/^water/.test(i))met("fill-color","#83d7ea");else if(/wood|park/.test(i)){met("fill-color","#aeeec9");met("fill-opacity",.8)}else if(/grass|cemetery/.test(i))met("fill-color","#b8f0cf");else if(/^landuse/.test(i)){met("fill-color","#f4eee2");met("fill-opacity",.8)}}
+else if(l.type=="line"){const b=/casing/.test(i);if(/^waterway/.test(i))met("line-color","#83d7ea");else if(/^boundary/.test(i))met("line-color","#3c4a5c");else if(/^(highway|bridge|tunnel).*(motorway|trunk|primary)/.test(i))met("line-color",b?"#7f93bd":"#9fb3d6");else if(/^(highway|bridge|tunnel).*(secondary|link)/.test(i))met("line-color",b?"#a9b9d6":"#c3d0e6")}
+else if(l.type=="symbol"&&/^label/.test(i)){(l.layout??={})["text-field"]=["coalesce",["get","name:fr"],["get","name"]];met("text-color","#1f2937");met("text-halo-color","#fff");met("text-halo-width",1.4)}}return s};
+const chargeFond=()=>fond??=(async()=>{if(!document.createElement("canvas").getContext("webgl2"))throw 0;
+const st=fetch("https://tiles.openfreemap.org/styles/bright").then(r=>r.ok?r.json():Promise.reject());st.catch(()=>{});
+await script("maplibre-gl@5.24.2/dist/maplibre-gl.js","sha256-6ZgdNFWrBbxJPxG37BYUjURFM1ci3B9I7/uKvM+Jbbk=");await script("@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js","sha256-Hmz4yz61/ZCYeaob82o4P7UGyaWy27+rq85lopTdH8s=");return couleurs(await st)})();
 const bulle=l=>`<b>${h([l[0].magasin,l[0].ville].filter(Boolean).join(", "))}</b>${l.map(e=>`<div><a href="https://tcg.ravensburgerplay.com/events/${+e.id}" target="_blank" rel="noopener">${h(e.nom)}</a>${quand(e,{weekday:"short",day:"numeric",month:"short"})}, ${quand(e,{hour:"numeric",minute:"2-digit"})}<br>${e.inscrits??"–"}${e.places?" / "+e.places:""} inscrits${e.places&&e.inscrits>=e.places?' <span class="plein">Complet</span>':""}</div>`).join("")}`;
 function prochains(genre){const lq=genre=="LQ",liste=AV.filter(e=>e.type==genre);$("tete").append($("f"));document.body.className="fiche";
 $("m").innerHTML=`<section class="encre"><div class="c"><h1>${lq?"Local Qualifiers":"Set Championships"}</h1><p>Les prochains ${lq?"Local Qualifiers (LQ)":"Set Championships"} annoncés au Québec sur le Play Hub.</p></div>${vague}</section><div class="c"><section class="carte rep"><div id="carte" role="region" aria-label="Carte des tournois"></div><div class="filtres"></div><p class="gris" id="combien" aria-live="polite"></p><div id="av"></div></section></div>`;
@@ -174,7 +185,7 @@ const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r
 let carte,points,montres=[];
 const epingles=()=>{if(!carte)return;points.clearLayers();const lieux={};
 montres.filter(e=>e.lat!=null&&e.lon!=null).forEach(e=>(lieux[[(+e.lat).toFixed(4),(+e.lon).toFixed(4)]]??=[]).push(e));
-const v=Object.values(lieux),icone=L.divIcon({className:"epingle",iconSize:[30,40],iconAnchor:[15,39],popupAnchor:[0,-34],html:'<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path fill="#1f4fbf" stroke="#fff" stroke-width="2" d="M15 1C7 1 1 7 1 15c0 10 14 24 14 24s14-14 14-24C29 7 23 1 15 1z"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>'});
+const v=Object.values(lieux),icone=L.divIcon({className:"epingle",iconSize:[30,40],iconAnchor:[15,39],popupAnchor:[0,-34],html:'<svg width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path fill="#0288d1" stroke="#fff" stroke-width="2" d="M15 1C7 1 1 7 1 15c0 10 14 24 14 24s14-14 14-24C29 7 23 1 15 1z"/><circle cx="15" cy="15" r="5" fill="#fff"/></svg>'});
 v.forEach(l=>{const m=[l[0].magasin,l[0].ville].filter(Boolean).join(", ");L.marker([l[0].lat,l[0].lon],{icon:icone,title:m,alt:m,riseOnHover:true}).bindPopup(bulle(l),{maxWidth:270}).addTo(points)});
 if(v.length)carte.fitBounds(v.map(l=>[l[0].lat,l[0].lon]),{paddingTopLeft:[30,50],paddingBottomRight:[30,20],maxZoom:12,animate:false});else carte.setView([46.3,-72.6],7)};
 const dessine=()=>{const brut=geo?$("cp").value.toUpperCase().replace(/[^A-Z0-9]/g,""):"",p=CP[brut.slice(0,3)],libre=e=>e.places?e.places-(e.inscrits||0):-1e9;
@@ -187,8 +198,9 @@ $("combien").innerHTML=(avis?`<span class="plein">${avis}</span><br>`:"")+`${l.l
 $("av").innerHTML=(l.length?lignesAv(l):`<p>${!D.av?"La liste n’est pas disponible pour l’instant. Réessaie plus tard.":liste.length?"Aucun tournoi ne correspond. Agrandis la distance ou enlève un filtre.":"Aucun tournoi annoncé pour l’instant."}</p>`)+(D.av?`<p class="gris">Inscriptions en date du ${new Date(D.av.maj).toLocaleString("fr-CA",{timeZone:"America/Toronto",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}. Clique sur un tournoi pour voir les places à jour et t’inscrire.${geo?' Les distances sont à vol d’oiseau, à partir du secteur postal (<a href="https://www.geonames.org/">GeoNames</a>).':""}</p>`:"")};
 $("m").querySelector(".filtres").oninput=dessine;dessine();scrollTo(0,0);
 const boite=$("carte");if(!liste.some(e=>e.lat!=null&&e.lon!=null))boite.remove();else chargeCarte().then(()=>{if(!boite.isConnected)return;
-carte=L.map(boite);carte.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');points=L.layerGroup().addTo(carte);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(carte);epingles()}).catch(()=>boite.remove())}
+if(ouverte)ouverte.remove();ouverte=carte=L.map(boite,{maxZoom:18});carte.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');points=L.layerGroup().addTo(carte);
+epingles();const ma=carte;
+chargeFond().then(s=>{if(ouverte==ma)L.maplibreGL({style:structuredClone(s)}).addTo(ma)}).catch(()=>{fond=null;if(ouverte==ma)L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(ma)})}).catch(()=>boite.remove())}
 function accueil(msg){$("tete").append($("f"));document.body.className="fiche";
 if(msg){$("m").innerHTML=`<section class="encre"><div class="c"><h1>Recherche</h1></div>${vague}</section><div class="c"><section class="carte rep" aria-live="polite">${msg}</section></div>`;return scrollTo(0,0)}
 const gagnants=QC.filter(t=>t[4].length>=8&&t[4].some(r=>r[1]==1&&D.j[r[0]])).slice(0,8),ac=D.ac||[],nv=D.nv||[],inv=D.inv||[];
