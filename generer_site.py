@@ -187,7 +187,7 @@ $("combien").innerHTML=(avis?`<span class="plein">${avis}</span><br>`:"")+`${l.l
 $("av").innerHTML=(l.length?lignesAv(l):`<p>${!D.av?"La liste n’est pas disponible pour l’instant. Réessaie plus tard.":liste.length?"Aucun tournoi ne correspond. Agrandis la distance ou enlève un filtre.":"Aucun tournoi annoncé pour l’instant."}</p>`)+(D.av?`<p class="gris">Inscriptions en date du ${new Date(D.av.maj).toLocaleString("fr-CA",{timeZone:"America/Toronto",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})}. Clique sur un tournoi pour voir les places à jour et t’inscrire.${geo?' Les distances sont à vol d’oiseau, à partir du secteur postal (<a href="https://www.geonames.org/">GeoNames</a>).':""}</p>`:"")};
 $("m").querySelector(".filtres").oninput=dessine;dessine();scrollTo(0,0);
 const boite=$("carte");if(!liste.some(e=>e.lat!=null&&e.lon!=null))boite.remove();else chargeCarte().then(()=>{if(!boite.isConnected)return;
-carte=L.map(boite,{scrollWheelZoom:false});carte.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');points=L.layerGroup().addTo(carte);
+carte=L.map(boite);carte.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');points=L.layerGroup().addTo(carte);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(carte);epingles()}).catch(()=>boite.remove())}
 function accueil(msg){$("tete").append($("f"));document.body.className="fiche";
 if(msg){$("m").innerHTML=`<section class="encre"><div class="c"><h1>Recherche</h1></div>${vague}</section><div class="c"><section class="carte rep" aria-live="polite">${msg}</section></div>`;return scrollTo(0,0)}
