@@ -80,18 +80,38 @@ if os.path.exists("nouvelles.txt"):
 if os.path.exists("invitations.txt"):
     donnees["inv"] = invitations()
 
+ENCRES = ("Ambre", "Améthyste", "Émeraude", "Rubis", "Saphir", "Acier")
+
+def regles_archetypes():
+    """archetypes.txt : couleurs | archétype | copies minimum | débuts de noms de cartes séparés par ;"""
+    regles = []
+    if os.path.exists("archetypes.txt"):
+        for n, ligne in enumerate(open("archetypes.txt", encoding="utf-8-sig"), 1):
+            if not ligne.strip() or ligne.startswith("#"):
+                continue
+            try:
+                couleurs, nom, copies, cartes = (x.strip() for x in ligne.split("|"))
+                encres = None if couleurs == "Toutes" else "".join(sorted(str(ENCRES.index(x.strip())) for x in couleurs.split("/")))
+                regles.append((encres, nom, int(copies), tuple(x.strip() for x in cartes.split(";") if x.strip())))
+            except ValueError:  # une ligne mal écrite ne doit pas bloquer le site
+                print(f"archetypes.txt, ligne {n} ignorée : {ligne.strip()}")
+    return regles
+
+def archetype(regles, encres, deck, cartes):
+    for e, nom, copies, debuts in regles:
+        if e in (None, encres) and sum(n for i, n in deck if cartes[i][0].startswith(debuts)) >= copies:
+            return nom
+    return "Autre"
+
 def dlc():
     """dlc.txt : une ligne par DLC, identifiant du Play Hub | nom. Chaque classement est un fichier à part, chargé au besoin."""
-    liste = []
+    liste, regles = [], regles_archetypes()
     for ligne in open("dlc.txt", encoding="utf-8-sig"):
         i, _, nom = (x.strip() for x in ligne.partition("|"))
         if i.isdigit() and os.path.exists(f"dlc/{i}.json"):
             with open(f"dlc/{i}.json", encoding="utf-8") as f:
                 d = json.load(f)
             d["j"] = [[j[0], 0, "Joueur retiré", *j[3:]] if j[1] in retires else j for j in d["j"]]
-            for j in d["j"]:
-                if len(j[8]) > 2:  # liste incorrecte : un vrai deck a au plus deux couleurs
-                    j[8] = ""
             avec_matchs = os.path.exists(f"dlc/{i}-matchs.json")
             if avec_matchs:
                 with open(f"dlc/{i}-matchs.json", encoding="utf-8") as f:
@@ -108,7 +128,10 @@ def dlc():
                     k = json.load(f)
                 k["d"] = {p: l for p, l in k["d"].items() if int(p) not in retires}
                 for j in d["j"]:
-                    j.append(int(str(j[1]) in k["d"]))  # 1 = deck à montrer
+                    deck = k["d"].get(str(j[1]))
+                    j.append(int(bool(deck)))  # 1 = deck à montrer
+                    if deck and regles:
+                        j.append(archetype(regles, j[8], deck, k["c"]))
                 with open(f"site/dlc/{i}-decks.json", "w", encoding="utf-8") as f:
                     json.dump(k, f, ensure_ascii=False, separators=(",", ":"))
             with open(f"site/dlc/{i}.json", "w", encoding="utf-8") as f:
@@ -173,7 +196,7 @@ footer{padding-top:32px!important;padding-bottom:40px!important;font-size:14px}
 @media(max-width:860px){.goutte{display:none}.tuiles{grid-template-columns:1fr 1fr}.tuiles .carte:nth-child(n+3){grid-column:span 2}#tete{max-width:100%}.deux{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.dlc tr:first-child{display:none}.dlc tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid #e4e9f4}.dlc td{border:0;padding:0}.dlc .qui{min-width:0}.dlc .co{grid-column:2/-1;order:1}.dlc .pct,.dlc .pts{display:none}.dlc .de{grid-column:2/-1;order:2}.dlc .de:empty{display:none}.vd{min-height:40px}.ma tr:first-child{display:none}.ma tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid #e4e9f4}table.ma td,table.ma td:last-child{border:0;padding:0;text-align:left}.ma .ro,.ma .sc{font-size:15px}.ma .sc{order:-1;grid-column:2;grid-row:1}.ma .ro{grid-column:1;grid-row:1}.ma .av2{grid-column:1/-1}.ma td:empty{display:none}.ma .lien{min-height:32px}#carte{height:300px}header a:first-child{width:100%}header>div{justify-content:flex-start}#tete,#tete form{width:100%}.avt tr:first-child{display:none}.avt tr{display:grid;grid-template-columns:1fr auto auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid #e4e9f4}.avt td{border:0;padding:0}.avt .av{grid-column:1/-1;order:-1}.fiche form{width:100%}.rond{width:60px;height:60px;font-size:34px}.nom{gap:14px}.fiche .encre h1{font-size:40px}.tuiles .carte{padding:16px}.tuiles .gros{font-size:34px}.anneau{width:40px;height:40px}.faits{gap:14px 32px}.faits .gros{font-size:36px}}
 .encres{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;border:0}.encres legend{padding:0;margin-bottom:4px;font-size:14px;font-weight:600;color:#525c73}.encres button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid #b9c2d6;border-radius:8px;background:#fff;color:#131a2b}.encres button:hover{border-color:#1f4fbf}.encres button[aria-pressed=true]{background:#10162a;border-color:#10162a;color:#fff}
-.gt{flex:none;width:13px;height:17px}.ink{display:inline-flex;align-items:center;gap:16px;white-space:nowrap}.ink>span{display:flex;gap:5px;width:31px}.dlc td.n,.dlc th{white-space:nowrap}.dlc .qui{min-width:150px}.vd+.vd{margin-left:6px}.vd{padding:6px 12px;border:0;border-radius:8px;background:#e9edf7;color:#131a2b;font-size:15px}.vd:hover{background:#dbe2f2}
+.gt{flex:none;width:13px;height:17px}.ink{display:inline-flex;align-items:center;gap:16px;white-space:nowrap}.ink>span{display:flex;gap:5px;min-width:31px}.dlc td.n,.dlc th{white-space:nowrap}.dlc .qui{min-width:150px}.vd+.vd{margin-left:6px}.vd{padding:6px 12px;border:0;border-radius:8px;background:#e9edf7;color:#131a2b;font-size:15px}.vd:hover{background:#dbe2f2}
 #deck{width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:14px;background:#fff;color:#131a2b;box-shadow:0 20px 60px #0008}#deck::backdrop{background:#0b1020b3}#deck>div{padding:22px 24px}#deck h2{margin:0 52px 4px 0;overflow-wrap:anywhere}#deck .infos{display:flex;flex-wrap:wrap;gap:4px 20px;margin:0 0 16px}#deck h3{margin:0 0 4px;font-size:16px}#deck ul{list-style:none;margin:0 0 18px;padding:0}#deck li{display:flex;gap:10px;padding:5px 0;border-top:1px solid #e4e9f4}#deck li b{flex:none;width:22px;font-variant-numeric:tabular-nums}#deck .cartes{columns:2 260px;column-gap:32px}#deck li,#deck h3{break-inside:avoid}#deck h3{break-after:avoid}#deck .fermer{position:absolute;right:14px;top:14px;width:44px;height:44px;border:0;border-radius:8px;background:none;color:inherit;font-size:26px;line-height:1}#deck .fermer:hover{background:#8883}#deck .voir{margin:0}#deck .bas{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#deck .bas .vd{margin:0;padding:9px 16px;font-size:16px}
 .ma td{padding:9px 12px 9px 0}.ma td:last-child{padding-right:0;text-align:right}.ma .av2{width:100%;overflow-wrap:anywhere}.ma .lien{font-size:17px}.ma .res{display:inline-grid;place-items:center;width:26px;height:26px;margin-right:8px;border-radius:7px;font-weight:600;font-size:14px}.ma .res.v{color:#fff}.ma .res.d,.ma .res.e{color:#131a2b}
 #theme{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:#ffffff1f;color:#ffc83d}#theme:hover{background:#ffffff38}#theme svg{width:22px;height:22px}#theme .soleil,#theme .disque,.sombre #theme .lune,.noir #theme .disque{display:none}.sombre:not(.noir) #theme .disque,.noir #theme .soleil{display:block}
@@ -273,17 +296,17 @@ const ENCRES=[["Ambre","#f2a900"],["Améthyste","#8b4fc0"],["Émeraude","#2e9a45
 const goutte=i=>`<svg class="gt" viewBox="0 0 20 26" aria-hidden="true"><path fill="${ENCRES[i][1]}" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>`;
 const boutons=(e,j)=>(j[9]?`<button type="button" class="vd" data-deck="${j[1]}" aria-label="Deck de ${h(j[2])}">Deck</button>`:"")+(e[4]&&j[1]?`<button type="button" class="vd" data-matchs="${j[1]}" aria-label="Matchs de ${h(j[2])}">Matchs</button>`:"");
 const ouvre=(ev,e,J)=>{const b=ev.target.closest("[data-deck],[data-matchs]");if(!b)return;const j=J.find(j=>j[1]==(b.dataset.deck||b.dataset.matchs));b.dataset.deck?montreDeck(e,j,J):montreMatchs(e,j,J)};
-const noteEncres=(c,l)=>c?`<span class="ink"><span${l?' style="width:auto"':""}>${[...c].map(goutte).join("")}</span>${[...c].map(c=>ENCRES[c][0]).join(" / ")}</span>`:"";
+const noteEncres=(j,l)=>{const c=j[8],n=[...c].map(c=>ENCRES[c][0]).join(" / ");return c?`<span class="ink" title="${n}"><span${l?' style="min-width:0"':""}${j[10]?` role="img" aria-label="${n}"`:""}>${[...c].map(goutte).join("")}</span>${j[10]?h(j[10]):n}</span>`:""};
 // Fenêtre partagée par les decks et les matchs. Renvoie la fonction qui la remplit, ou faux si une autre a été ouverte depuis.
 function fenetre(titre,e,j,J){let f=$("deck");if(!f){f=document.createElement("dialog");f.id="deck";f.setAttribute("aria-labelledby","dt");document.body.append(f)}
 f.onclick=ev=>{if(ev.target==f||ev.target.closest(".fermer"))f.close();else ouvre(ev,e,J)};const jeton=f.jeton={};
-const remplir=x=>{if(f.jeton!=jeton)return false;f.innerHTML=`<div><button type="button" class="fermer" aria-label="Fermer">×</button><h2 id="dt">${titre} de ${h(j[2])}</h2><p class="gris infos"><span>${h(e[1])}, ${rang(j[0])}</span>${noteEncres(j[8],1)}</p>${x}</div>`;return true};
+const remplir=x=>{if(f.jeton!=jeton)return false;f.innerHTML=`<div><button type="button" class="fermer" aria-label="Fermer">×</button><h2 id="dt">${titre} de ${h(j[2])}</h2><p class="gris infos"><span>${h(e[1])}, ${rang(j[0])}</span>${noteEncres(j,1)}</p>${x}</div>`;return true};
 remplir("<p>Chargement…</p>");if(!f.open)f.showModal();f.scrollTop=0;return remplir}
 const fichiers={},charge=n=>fichiers[n]??=fetch(`dlc/${n}.json`).then(r=>r.ok?r.json():Promise.reject()).catch(x=>{delete fichiers[n];throw x}),panne="<p>Les données n’ont pas pu être chargées. Ferme cette fenêtre et réessaie.</p>";
 async function montreMatchs(e,j,J){const remplir=fenetre("Matchs",e,j,J);let d;try{d=await charge(e[0]+"-matchs")}catch{return remplir(panne)}
 const qui=new Map(J.map(x=>[x[1],x])),moi=j[1],l=d.m.filter(m=>m[1]==moi||m[2]==moi);
-remplir(l.length?`<table class="ma"><tr><th>Ronde</th><th>Adversaire</th><th>Ses couleurs</th><th>Score</th><th></th></tr>${l.map(([r,a,b,i,g,p])=>{const A=a==moi,o=qui.get(A?b:a),seul=i>2,v=i==3||i==(A?1:2),n=i==0,c=n?"e":v?"v":"d";
-return `<tr><td class="n ro">${d.r[r]}</td><td class="av2">${seul?`<span class="gris">${i==3?"Bye":"Sans adversaire"}</span>`:o&&o[1]?`<button type="button" class="lien" data-matchs="${o[1]}">${h(o[2])}</button> <span class="gris">${rang(o[0])}</span>`:"Joueur retiré"}</td><td class="n">${!seul&&o?noteEncres(o[8]):""}</td><td class="n sc"><span class="res ${c}" title="${n?"Nulle":v?"Victoire":"Défaite"}">${n?"N":v?"V":"D"}</span>${seul?"":v||n?`${g} – ${p}`:`${p} – ${g}`}</td><td class="n">${!seul&&o&&o[9]?`<button type="button" class="vd" data-deck="${o[1]}" aria-label="Deck de ${h(o[2])}">Deck</button>`:""}</td></tr>`}).join("")}</table>${j[9]?`<div class="bas"><button type="button" class="vd" data-deck="${moi}">Voir le deck de ${h(j[2])}</button></div>`:""}`:"<p>Aucun match trouvé pour ce joueur.</p>")}
+remplir(l.length?`<table class="ma"><tr><th>Ronde</th><th>Adversaire</th><th>${J.some(x=>x[10])?"Son archétype":"Ses couleurs"}</th><th>Score</th><th></th></tr>${l.map(([r,a,b,i,g,p])=>{const A=a==moi,o=qui.get(A?b:a),seul=i>2,v=i==3||i==(A?1:2),n=i==0,c=n?"e":v?"v":"d";
+return `<tr><td class="n ro">${d.r[r]}</td><td class="av2">${seul?`<span class="gris">${i==3?"Bye":"Sans adversaire"}</span>`:o&&o[1]?`<button type="button" class="lien" data-matchs="${o[1]}">${h(o[2])}</button> <span class="gris">${rang(o[0])}</span>`:"Joueur retiré"}</td><td class="n">${!seul&&o?noteEncres(o):""}</td><td class="n sc"><span class="res ${c}" title="${n?"Nulle":v?"Victoire":"Défaite"}">${n?"N":v?"V":"D"}</span>${seul?"":v||n?`${g} – ${p}`:`${p} – ${g}`}</td><td class="n">${!seul&&o&&o[9]?`<button type="button" class="vd" data-deck="${o[1]}" aria-label="Deck de ${h(o[2])}">Deck</button>`:""}</td></tr>`}).join("")}</table>${j[9]?`<div class="bas"><button type="button" class="vd" data-deck="${moi}">Voir le deck de ${h(j[2])}</button></div>`:""}`:"<p>Aucun match trouvé pour ce joueur.</p>")}
 const GENRES=["Personnages","Actions","Chansons","Objets","Lieux"];
 async function montreDeck(e,j,J){const remplir=fenetre("Deck",e,j,J);let d;try{d=await charge(e[0]+"-decks")}catch{return remplir(panne)}
 const l=(d.d[j[1]]||[]).map(([i,n])=>[n,...d.c[i]]).sort((a,b)=>a[3]-b[3]||a[1].localeCompare(b[1])),total=x=>x.reduce((a,c)=>a+c[0],0);
@@ -296,7 +319,7 @@ $("dq").onchange=()=>{location.hash="dlc-"+$("dq").value};scrollTo(0,0);
 const boite=$("dl");let choix=[],max=50,J;
 const dessine=()=>{if(!J)return;const q=norm($("dn").value),brut=$("dn").value.trim().toLowerCase(),l=J.filter(j=>(!brut||(q?norm(j[2]).includes(q):j[2].toLowerCase().includes(brut)))&&choix.every(c=>j[8].includes(c)));
 const avec=J.filter(j=>j[8]).length;$("combien").textContent=`${s(l.length,"joueur")}${choix.length?` en ${choix.map(c=>ENCRES[c][0]).join(" / ")}. Couleurs connues pour ${avec} joueurs sur ${J.length}`:""}.`;
-boite.innerHTML=l.length?`<div class="defile"><table class="dlc"><tr><th>Rang</th><th>Joueur</th><th>Couleurs</th>${e[4]||J.some(j=>j[9])?"<th>Détails</th>":""}<th>Points</th><th>V – D – N</th><th>OMW %</th><th>GW %</th><th>OGW %</th></tr>${l.slice(0,max).map(j=>`<tr><td class="n"><b class="r r${j[0]}">${rang(j[0])}</b></td><td class="qui">${D.j[j[1]]?`<a href="#j${j[1]}">${h(j[2])}</a>`:h(j[2])}</td><td class="n co">${noteEncres(j[8])||'<span class="gris">–</span>'}</td>${e[4]||J.some(j=>j[9])?`<td class="n de">${boutons(e,j)}</td>`:""}<td class="n pts">${j[3]}</td><td class="n">${h(j[4].split("-").join(" – "))}</td>${[5,6,7].map(k=>`<td class="n pct">${j[k].toLocaleString("fr-CA",{minimumFractionDigits:1})}</td>`).join("")}</tr>`).join("")}</table></div>${l.length>max?'<button class="plus">Voir 100 joueurs de plus</button>':""}`:"<p>Aucun joueur ne correspond. Enlève une couleur ou vérifie le nom.</p>";
+boite.innerHTML=l.length?`<div class="defile"><table class="dlc"><tr><th>Rang</th><th>Joueur</th><th>${J.some(j=>j[10])?"Archétype":"Couleurs"}</th>${e[4]||J.some(j=>j[9])?"<th>Détails</th>":""}<th>Points</th><th>V – D – N</th><th>OMW %</th><th>GW %</th><th>OGW %</th></tr>${l.slice(0,max).map(j=>`<tr><td class="n"><b class="r r${j[0]}">${rang(j[0])}</b></td><td class="qui">${D.j[j[1]]?`<a href="#j${j[1]}">${h(j[2])}</a>`:h(j[2])}</td><td class="n co">${noteEncres(j)||'<span class="gris">–</span>'}</td>${e[4]||J.some(j=>j[9])?`<td class="n de">${boutons(e,j)}</td>`:""}<td class="n pts">${j[3]}</td><td class="n">${h(j[4].split("-").join(" – "))}</td>${[5,6,7].map(k=>`<td class="n pct">${j[k].toLocaleString("fr-CA",{minimumFractionDigits:1})}</td>`).join("")}</tr>`).join("")}</table></div>${l.length>max?'<button class="plus">Voir 100 joueurs de plus</button>':""}`:"<p>Aucun joueur ne correspond. Enlève une couleur ou vérifie le nom.</p>";
 const b=boite.querySelector(".plus");if(b)b.onclick=()=>{max+=100;dessine()}};
 $("dn").oninput=()=>{max=50;dessine()};
 boite.onclick=ev=>ouvre(ev,e,J);
