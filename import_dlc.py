@@ -96,8 +96,12 @@ def importer_dlc():
         decks = {(r.get("user") or {}).get("id"): r["deck_id"]
                  for r in pages(f"/events/{i}/registrations/") if r.get("deck_id")}
         joueurs, echecs, cartes, listes = [], 0, {}, {}
-        derniere = max(rondes, key=lambda r: r["round_number"])
-        for s in pages(f"/tournament-rounds/{derniere['id']}/standings/paginated/"):
+        classement = []  # dernière ronde qui a un classement : certains side events finissent par des rondes vides
+        for r in sorted(rondes, key=lambda r: r["round_number"], reverse=True):
+            classement = list(pages(f"/tournament-rounds/{r['id']}/standings/paginated/"))
+            if classement:
+                break
+        for s in classement:
             pid, encres = (s.get("player") or {}).get("id"), ""
             if pid in decks:
                 try:
