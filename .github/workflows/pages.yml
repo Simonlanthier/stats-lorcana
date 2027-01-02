@@ -2,7 +2,7 @@ name: Mise en ligne du site
 
 on:
   workflow_run:
-    workflows: ["Import des tournois du Québec"]
+    workflows: ["Import des tournois du Québec", "Import des DLC"]
     types: [completed]
   push:
     branches: [main]
