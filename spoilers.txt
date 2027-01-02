@@ -1,3 +1,138 @@
+Carte: Scar - Undisputed Ruler
+Encre: Ruby
+Numero: 242/204, Iconic
+Image: scar-undisputed-ruler-iconic.webp
+---
+Carte: Pascal - Giant Chameleon
+Encre: Amethyst
+Numero: 226/204, Enchanted
+Image: pascal-giant-chameleon.webp
+---
+Carte: Megara - Double Agent
+Encre: Amethyst
+Numero: 241/204, Iconic
+Image: megara-double-agent.webp
+---
+Carte: Hades - Dark Usurper
+Encre: Sapphire
+Numero: 236/204, Enchanted
+Image: hades-dark-usurper.webp
+---
+Carte: Snow White - Inkdark Adventurer
+Encre: Amber
+Numero: 223/204, Enchanted
+Image: snow-white-inkdark-adventurer-enchanted.webp
+---
+Carte: Stitch - Giant Troublemaker
+Encre: Amethyst
+Numero: Enchanted
+Image: stitch-giant-troublemaker.webp
+---
+Carte: Moana - Versatile Voyager
+Encre: Sapphire
+Numero: 235/204, Enchanted
+Image: moana-versatile-voyager-enchanted.webp
+---
+Carte: The Seven Dwarfs - Found Family
+Encre: Ruby
+Numero: 234/204, Enchanted
+Image: the-seven-dwarfs-found-family-enchanted.webp
+---
+Carte: Gaston - Ruthless Hunter
+Encre: Ruby
+Numero: 233/204, Enchanted
+Image: gaston-ruthless-hunter.webp
+---
+Carte: Queen of Hearts - Entitled Ruler
+Encre: Amber
+Numero: 225/204, Enchanted
+Image: queen-of-hearts-entitled-ruler.webp
+---
+Carte: Ursula - Giant Sea Witch
+Encre: Emerald
+Numero: Promo
+Image: ursula-giant-sea-witch.webp
+---
+Carte: Scar - Prowling the Inkdark
+Encre: Ruby
+Numero: 214/204, Epic
+Image: scar-prowling-the-inkdark.webp
+---
+Carte: Hydra - Many-Headed Monster
+Encre: Amethyst
+Numero: 42/204
+Image: hydra-many-headed-monster.webp
+---
+Carte: Lyle Tiberius Rourke - In It for Himself
+Encre: Ruby
+Numero: 115/204
+Image: lyle-tiberius-rourke-in-it-for-himself.webp
+---
+Carte: The Raven - Faithful Companion
+Encre: Amber
+Numero: 17/204
+Image: the-raven-faithful-companion.webp
+---
+Carte: The Seven Dwarfs - Found Family
+Encre: Ruby
+Numero: 111/204
+Image: the-seven-dwarfs-found-family.webp
+---
+Carte: Cheshire Cat
+Encre: Amethyst
+Numero: Set 15
+Image: cheshire-cat.webp
+---
+Carte: Phantasmal River - Eerie Waterfall
+Encre: Amber
+Numero: 34/204
+Image: phantasmal-river-eerie-waterfall.webp
+---
+Carte: Madam Mim - Filling the Whole Shop
+Encre: Amethyst
+Numero: 39/204
+Image: madam-mim-filling-the-whole-shop.webp
+---
+Carte: Kuzco - Adorable Emperor
+Encre: Amethyst
+Numero: 36/204
+Image: kuzco-adorable-emperor.webp
+---
+Carte: Stitch - Big Troublemaker
+Encre: Amethyst
+Numero: Set 15
+Image: stitch-big-troublemaker.webp
+---
+Carte: Moana - Versatile Voyager
+Encre: Sapphire
+Numero: 137/204
+Image: moana-versatile-voyager.webp
+---
+Carte: Heihei - Giant Rooster
+Encre: Emerald
+Numero: 69/204
+Image: heihei-giant-rooster.webp
+---
+Carte: Chernabog - Emerging Evil
+Encre: Steel
+Numero: 194/204
+Image: chernabog-emerging-evil.webp
+---
+Carte: Tigger - Eager Barbarian
+Encre: Ruby
+Numero: 106/204
+Image: tigger-eager-barbarian.webp
+---
+Carte: Snow White - Inkdark Adventurer
+Encre: Amber
+Numero: 23/204
+Image: snow-white-inkdark-adventurer.webp
+---
+Carte: Reveal to Me
+Encre: Amethyst
+Numero: 64/204
+Image: reveal-to-me.webp
+---
 Carte: The Illuminary Ascends
 Encre: Sapphire
 Numero: 166/204
