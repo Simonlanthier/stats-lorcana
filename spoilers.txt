@@ -1,3 +1,8 @@
+Carte: Sheriff of Nottingham - Tax Collector
+Encre: Sapphire
+Numero: Epic
+Image: sheriff-of-nottingham-tax-collector.webp
+---
 Carte: Scar - Undisputed Ruler
 Encre: Ruby
 Numero: 242/204, Iconic
