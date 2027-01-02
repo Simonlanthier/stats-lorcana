@@ -311,7 +311,7 @@ if(ouverte)ouverte.remove();ouverte=carte=L.map(boite,{maxZoom:18});carte.attrib
 epingles();const ma=carte;
 chargeFond().then(s=>{if(ouverte==ma)calque=L.maplibreGL({style:couleurs(structuredClone(s))}).addTo(ma)}).catch(()=>{fond=null;if(ouverte==ma)L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(ma)})}).catch(()=>boite.remove())}
 // DLC : classement final du Play Hub, recherche par nom et par couleurs du deck.
-const ENCRES=[["Ambre","#f2a900"],["Améthyste","#8b4fc0"],["Émeraude","#2e9a45"],["Rubis","#d6283f"],["Saphir","#1e8fd0"],["Acier","#8994a3"]],classements={};
+const ENCRES=[["Amber","#f2a900"],["Amethyst","#8b4fc0"],["Emerald","#2e9a45"],["Ruby","#d6283f"],["Sapphire","#1e8fd0"],["Steel","#8994a3"]],classements={};
 const goutte=i=>`<svg class="gt" viewBox="0 0 20 26" aria-hidden="true"><path fill="${ENCRES[i][1]}" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>`;
 const boutons=(e,j)=>(j[9]?`<button type="button" class="vd" data-deck="${j[1]}" aria-label="Deck de ${h(j[2])}">Deck</button>`:"")+(e[4]&&j[1]?`<button type="button" class="vd" data-matchs="${j[1]}" aria-label="Matchs de ${h(j[2])}">Matchs</button>`:"");
 const ouvre=(ev,e,J)=>{const b=ev.target.closest("[data-deck],[data-matchs]");if(!b)return;const j=J.find(j=>j[1]==(b.dataset.deck||b.dataset.matchs));b.dataset.deck?montreDeck(e,j,J):montreMatchs(e,j,J)};
