@@ -1,3 +1,103 @@
+Carte: The Illuminary Ascends
+Encre: Sapphire
+Numero: 166/204
+Image: the-illuminary-ascends.webp
+---
+Carte: Aloft Elevar
+Encre: Emerald
+Numero: 213/204, Epic
+Image: aloft-elevar.webp
+---
+Carte: Trixie - Fully Armored Dinosaur
+Encre: Steel
+Numero: 192/204
+Image: trixie-fully-armored-dinosaur.webp
+---
+Carte: Scar - Undisputed Ruler
+Encre: Ruby
+Numero: 127/204
+Image: scar-undisputed-ruler.webp
+---
+Carte: Phoenix Gem
+Encre: Amber
+Numero: 32/204
+Image: phoenix-gem.webp
+---
+Carte: Barley Lightfoot - Inspiring Paladin
+Encre: Amber
+Numero: 224/204, Enchanted
+Image: barley-lightfoot-inspiring-paladin.webp
+---
+Carte: Stitch - Little Troublemaker
+Encre: Amethyst
+Numero: Epic
+Image: stitch-little-troublemaker.webp
+---
+Carte: Mean as He Was Ruthless
+Encre: Steel
+Numero: Epic
+Image: mean-as-he-was-ruthless.webp
+---
+Carte: Feeding Frenzy
+Encre: Ruby
+Numero: 131/204
+Image: feeding-frenzy.webp
+---
+Carte: Ian Lightfoot - Regular-Sized Wizard
+Encre: Amethyst
+Numero: 56/204
+Image: ian-lightfoot-regular-sized-wizard.webp
+---
+Carte: Jack-Jack Parr - Giant Baby
+Encre: Emerald
+Numero: 230/204, Enchanted
+Image: jack-jack-parr-giant-baby.webp
+---
+Carte: Ian Lightfoot - Giant Wizard
+Encre: Amethyst
+Numero: 227/204, Enchanted
+Image: ian-lightfoot-giant-wizard.webp
+---
+Carte: Shere Khan - Ruthless Tycoon
+Encre: Emerald
+Numero: 91/204
+Image: shere-khan-ruthless-tycoon.webp
+---
+Carte: Wilden Lightfoot - Just a Regular Guy
+Encre: Amber
+Numero: 10/204
+Image: wilden-lightfoot-just-a-regular-guy.webp
+---
+Carte: Pete - Intimidating Guard
+Encre: Steel
+Numero: 183/204
+Image: pete-intimidating-guard.webp
+---
+Carte: Jafar - Seeker of Knowledge
+Encre: Sapphire
+Numero: 138/204
+Image: jafar-seeker-of-knowledge.webp
+---
+Carte: Barley Lightfoot - Noble Paladin
+Encre: Amber
+Numero: 8/204
+Image: barley-lightfoot-noble-paladin.webp
+---
+Carte: Tinker Bell - Return of the Giant Fairy
+Encre: Steel
+Numero: 195/204
+Image: tinker-bell-return-of-the-giant-fairy.webp
+---
+Carte: Rex - Ultimate Dinosaur
+Encre: Steel
+Numero: 188/204
+Image: rex-ultimate-dinosaur.webp
+---
+Carte: Ursula - Becoming Vanessa
+Encre: Sapphire
+Numero: 237/204, Enchanted
+Image: ursula-becoming-vanessa.webp
+---
 Carte: Hades's Wrath
 Encre: Ruby
 Numero: 133/204
