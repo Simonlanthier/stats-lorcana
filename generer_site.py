@@ -491,7 +491,12 @@ const route=()=>{const m=location.hash.match(/^#j(\d+)$/);m?profil(m[1]):locatio
 const MODES=["clair","sombre","noir"],mode=()=>document.documentElement.classList.contains("noir")?2:+nuit(),bouton=()=>{const b=$("theme");b.title="Passer en mode "+MODES[(mode()+1)%3];b.setAttribute("aria-label",b.title)};bouton();
 $("theme").onclick=()=>{const m=(mode()+1)%3;document.documentElement.className=["","sombre","sombre noir"][m];try{localStorage.setItem("theme",MODES[m])}catch{}bouton();if(fond&&calque)fond.then(s=>calque.getMaplibreMap().setStyle(couleurs(structuredClone(s)))).catch(()=>{})};
 $("f").onsubmit=e=>{e.preventDefault();chercher($("q").value)};addEventListener("hashchange",route);route();
-</script></body></html>
+</script>
+<script>/* Statistiques GoatCounter : chaque onglet compte comme une page, les fiches de joueurs sont regroupees */
+window.goatcounter={path:()=>{const h=location.hash.slice(1);return "/"+(/^j[0-9]+$/.test(h)?"joueur":h)},title:()=>/^#j[0-9]+$/.test(location.hash)?"Fiche de joueur":document.title};
+addEventListener("hashchange",()=>{if(window.goatcounter.count)window.goatcounter.count()});
+</script>
+<script data-goatcounter="https://simonlanthier.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
 """
 os.makedirs("site", exist_ok=True)
 contenu = json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
