@@ -202,6 +202,7 @@ if os.path.exists("dlc.txt"):
 PAGE = r"""<!DOCTYPE html>
 <html lang="fr-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>LORCANA QC</title>
+<meta name="description" content="Les tournois Disney Lorcana au Québec : résultats, stats des joueurs, classement, Set Championships et decks de DLC."><meta property="og:type" content="website"><meta property="og:site_name" content="LORCANA QC"><meta property="og:locale" content="fr_CA"><meta property="og:url" content="https://lorcanaqc.github.io/"><meta property="og:title" content="LORCANA QC : tournois et stats du Québec"><meta property="og:description" content="Les tournois Disney Lorcana au Québec : résultats, stats des joueurs, classement, Set Championships et decks de DLC."><meta property="og:image" content="https://lorcanaqc.github.io/apercu.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="LORCANA QC, tournois, stats et classement des joueurs du Québec"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#10162a">
 <script>(()=>{let c;try{c=localStorage.getItem("theme")}catch{}if(c?c!="clair":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.className=c=="noir"?"sombre noir":"sombre"})()</script>
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap");
@@ -499,6 +500,8 @@ addEventListener("hashchange",()=>{if(window.goatcounter.count)window.goatcounte
 <script data-goatcounter="https://simonlanthier.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
 """
 os.makedirs("site", exist_ok=True)
+if os.path.exists("apercu.jpg"):  # image montrée quand on partage le lien
+    shutil.copy("apercu.jpg", "site/")
 contenu = json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 with open("site/index.html", "w", encoding="utf-8") as f:
     f.write(PAGE.replace("@@DONNEES@@", contenu))
