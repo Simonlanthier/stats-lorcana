@@ -35,6 +35,44 @@ def complet(i):
         return os.path.exists(f"dlc/{i}-decks.json") or not any(j[8] for j in json.load(f)["j"])
 
 
+def importer_matchs(i, phases):
+    """Écrit dlc/<identifiant>-matchs.json. r : nom des rondes. e : couleurs affichées par le Play Hub, par joueur.
+    m : [ronde, joueur A, joueur B, issue, parties du gagnant, parties du perdant].
+    Issue : 0 nulle, 1 A gagne, 2 B gagne, 3 bye, 4 défaite sans adversaire."""
+    noms, matchs, encres = [], [], {}
+    for phase in phases:
+        for r in phase.get("rounds") or []:
+            lus = list(pages(f"/tournament-rounds/{r['id']}/matches/paginated/"))
+            elimination = "ELIMINATION" in (phase.get("round_type") or "")
+            noms.append(f"Ronde {r['round_number']}" if not elimination else "Finale" if len(lus) == 1 else f"Top {2 * len(lus)}")
+            for m in lus:
+                ids = []
+                for x in sorted(m.get("player_match_relationships") or [], key=lambda x: x.get("player_order") or 0):
+                    pid = (x.get("player") or {}).get("id")
+                    if pid is None:
+                        continue
+                    ids.append(pid)
+                    etiquette = (x.get("user_event_status") or {}).get("deck_descriptor_label") or {}
+                    vues = {ENCRES.index(c.strip().lower()) for c in (etiquette.get("label") or "").split(",") if c.strip().lower() in ENCRES}
+                    if vues:
+                        encres[pid] = "".join(map(str, sorted(vues)))
+                if not ids:
+                    continue
+                g, a, b = m.get("winning_player"), ids[0], ids[1] if len(ids) > 1 else 0
+                if m.get("match_is_bye") or not b:
+                    issue = 4 if m.get("match_is_loss") else 3
+                elif m.get("match_is_intentional_draw") or m.get("match_is_unintentional_draw"):
+                    issue = 0
+                elif g in ids:
+                    issue = 1 if g == a else 2
+                else:
+                    continue
+                matchs.append([len(noms) - 1, a, b, issue, m.get("games_won_by_winner") or 0, m.get("games_won_by_loser") or 0])
+    with open(f"dlc/{i}-matchs.json", "w", encoding="utf-8") as f:
+        json.dump({"r": noms, "e": encres, "m": matchs}, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{i} : {len(matchs)} matchs, couleurs de {len(encres)} joueurs", flush=True)
+
+
 def importer_dlc():
     """Classement final des DLC de dlc.txt dans dlc/<identifiant>.json, decks dans <identifiant>-decks.json. Un DLC déjà importé n'est pas relu."""
     os.makedirs("dlc", exist_ok=True)
@@ -43,12 +81,17 @@ def importer_dlc():
         if not i.isdigit():
             continue
         fichier = f"dlc/{i}.json"
-        if complet(i):
+        avec_matchs = os.path.exists(f"dlc/{i}-matchs.json")
+        if complet(i) and avec_matchs:
             continue
         ev = get(f"/events/{i}/")
         rondes = [r for ph in ev.get("tournament_phases") or [] for r in ph.get("rounds") or []]
         if not rondes or any(r.get("status") != "COMPLETE" for r in rondes):
             print(f"{nom} : pas encore terminé", flush=True)
+            continue
+        if not avec_matchs:
+            importer_matchs(i, ev["tournament_phases"])
+        if complet(i):
             continue
         decks = {(r.get("user") or {}).get("id"): r["deck_id"]
                  for r in pages(f"/events/{i}/registrations/") if r.get("deck_id")}
