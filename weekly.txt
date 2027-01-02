@@ -1,0 +1,4 @@
+# Soirées Weekly Play ajoutées à la main, pour les boutiques qui ne les annoncent pas sur le Play Hub. Une ligne par boutique :
+# Boutique | Ville | Jours, séparés par des virgules | Heure | Format | Prix en $ (vide = pas indiqué) | Latitude, longitude | Lien (https)
+# Si la boutique annonce le même jour sur le Play Hub, c'est le Play Hub qui compte.
+Topdeck Hero Laval | Laval | Mardi, Jeudi | 19:00 | Core Constructed | 5,00 | 45.6117903, -73.793356 | https://www.topdeckhero.com/
