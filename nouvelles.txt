@@ -40,6 +40,46 @@ Les prix du Top 64 et du Top 32 vont aussi aux joueurs qui ont le même nombre d
 
 Tu y vas ? Bonne chance à tous les joueurs du Québec !
 Lien: https://www.pastimesevents.com/dlcmke27/
+Titre EN: 🎟️ Disney Lorcana Challenge: Milwaukee 2027
+Texte EN: The next DLC stops in Milwaukee, Wisconsin, from February 19 to 21, 2027. Badges have been on sale on LEAP since December 29.
+
+## Where and when?
+• Location: Baird Center, 400 W Wisconsin Ave, Milwaukee
+• Friday, February 19 and Saturday, February 20: 7 a.m. to midnight
+• Sunday, February 21: 7 a.m. to 10 p.m.
+Times are Milwaukee local time (one hour behind Quebec) and may still change.
+
+## How much is a badge?
+• Competitor: US$85
+• Youth, for ages 8 to 12 and 13 to 17: US$50
+Local taxes may apply. The competitor badge gives access to one main event, the side events, the vendors and the artists. It also includes a lanyard, a Lorepad, a bag and 2,400 Prize Tix.
+
+## Two main events, only one choice
+• Main Event 1: Friday to Sunday
+• Main Event 2: Saturday and Sunday
+Your badge is valid for only one of the two, so choose carefully before you buy.
+
+## Main Event 1 format
+• Core Constructed, best of three (Bo3)
+• Friday: 8 Swiss rounds. You need 18 points to make Day 2.
+• Saturday: 7 more rounds, then a cut to Top 8
+• Sunday: single elimination, best of five (Bo5)
+New this season: your opponent knows your deck’s colors from Day 1, and decklists are open on Days 2 and 3.
+
+## Main Event 1 prizes
+• Participation: Ursula - Deceiver (foil)
+• 3 match wins: Be Prepared (foil)
+• Day 2: 10,000 Prize Tix and the Be Prepared playmat
+• Top 64: Gaston - Superior Archer (foil)
+• Top 32: Madam Mim - Resourceful Trickster (foil) and an invitation to the North American Championship
+• Top 16: the Madam Mim playmat
+• Top 8: Hades - Dark Usurper, gold version
+• Top 4: an uncut foil card sheet
+• Top 2: a complete foil set, including the Enchanted and Iconic cards
+• Champion: the trophy and a spot at Worlds
+Top 64 and Top 32 prizes also go to players tied on points.
+
+Are you going? Good luck to all the Quebec players!
 ---
 Date: 2026-12-31
 Titre: 📺 Nouveau Lorecast : Into the Inkdark, le 12 janvier
@@ -52,6 +92,15 @@ Sur la chaîne Twitch officielle de Disney Lorcana : twitch.tv/disneylorcana
 • Avant-première en boutique : à partir du 5 février 2027
 • Sortie partout : le 12 février 2027
 Lien: https://www.twitch.tv/disneylorcana
+Titre EN: 📺 New Lorecast: Into the Inkdark, January 12
+Texte EN: A special Lorecast about Into the Inkdark, the next Disney Lorcana set, will stream live on Tuesday, January 12, 2027 at 12:30 p.m. Quebec time (9:30 a.m. Pacific).
+
+## Where to watch?
+On the official Disney Lorcana Twitch channel: twitch.tv/disneylorcana
+
+## Set release dates
+• Early release in local game stores: from February 5, 2027
+• Wide release: February 12, 2027
 ---
 Date: 2026-12-27
 Titre: 🏆 Nouveauté de la saison : les Set Championships qualificatifs !
@@ -82,3 +131,30 @@ Des discussions dans certains groupes européens mentionnent qu'un minimum de 20
 
 Bref, voilà une belle occasion supplémentaire de se qualifier pour les Championnats nord-américains, tout en ajoutant un peu plus d'enjeu à nos Set Championships locaux !
 Lien: https://lorcanaqc.github.io/#local-qualifiers
+Titre EN: 🏆 New this season: qualifying Set Championships!
+Texte EN: This season, some Set Championships will offer the chance to qualify for a Local Qualifier! On the Play Hub, these events will be named “LQ Set Championship”.
+
+## Which stores can run one?
+Only stores that have reached Legendary level and applied for it can offer this type of event.
+
+It is essentially a regular Set Championship, with the same prizes, but with something extra at stake: invitations to the next step of the competitive circuit!
+
+## Prizes
+• Participation: the non-foil promo card
+• Top 8: the foil promo card
+• Top 2: an invitation to the Local Qualifier
+• Champion: the playmat
+
+Physical prizes may vary from store to store.
+
+## The path to the North American Championship
+Step 1 – LQ Set Championship (in store)
+Both finalists win an invitation to the Local Qualifier.
+
+Step 2 – Local Qualifier
+The winner earns an invitation to the North American Championship (NACC).
+
+## A rumor to watch
+Discussions in some European groups mention that at least 20 players would be needed for the invitations to be valid. For now, there has been no official confirmation. We will have to wait for clarification before drawing any conclusions.
+
+In short, it is one more great chance to qualify for the North American Championship, and it adds a bit more at stake to our local Set Championships!
