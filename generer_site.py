@@ -3,7 +3,7 @@
 
 Pour retirer un joueur du site : écrire son identifiant dans retraits.txt (un par ligne).
 """
-import json, os, re, sqlite3, unicodedata
+import json, os, re, shutil, sqlite3, unicodedata
 
 db = sqlite3.connect("quebec.db")
 retires = set()
@@ -167,7 +167,17 @@ def dlc():
             with open(f"site/dlc/{i}.json", "w", encoding="utf-8") as f:
                 json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
             liens = "" if os.path.exists(f"dlc/{i}-decks.json") else INKDECKS.get(int(i), "")  # le lien part quand on a les decks
-            liste.append([int(i), nom, d["date"], len(d["j"]), int(avec_matchs), liens])
+            # Best of : image du deck le mieux classé de chaque paire de couleurs, dans dlc/<DLC>-bestof-<couleurs>.webp.
+            meilleurs = {}
+            for j in d["j"]:
+                if len(j[8]) == 2 and len(j) > 9 and j[9]:
+                    meilleurs.setdefault(j[8], j[1])
+            bestof = []
+            for e, joueur in meilleurs.items():
+                if joueur and os.path.exists(f"dlc/{i}-bestof-{e}.webp"):
+                    shutil.copy(f"dlc/{i}-bestof-{e}.webp", "site/dlc/")
+                    bestof.append([e, joueur])
+            liste.append([int(i), nom, d["date"], len(d["j"]), int(avec_matchs), liens, bestof])
     return liste
 
 if os.path.exists("dlc.txt"):
@@ -262,6 +272,8 @@ header>.c{display:grid;grid-template-columns:auto 1fr auto auto;gap:14px 8px;ali
 .noir.sombre .r:not(.r1,.r2,.r3,.nat,.ext,.inlq),.noir.sombre .plus{background:#2b2b2b;color:#ededed}.noir.sombre .plus:hover{background:#3a3a3a}
 .noir.sombre .anneau{background:radial-gradient(closest-side,#121212 68%,transparent 70%),conic-gradient(#5b8cff var(--p),#2b2b2b 0)}.noir.sombre .sites a{background:#121212}.noir.sombre .sites a:hover{background:#222}.noir.sombre .sites span{color:#adadad}
 .noir.sombre #carte{background:#1a1a1a}.noir.sombre #carte .leaflet-popup-content-wrapper,.noir.sombre #carte .leaflet-popup-tip,.noir.sombre #carte .leaflet-bar a{background:#121212;color:#ededed;border-color:#2b2b2b}.noir.sombre #carte .leaflet-control-attribution{background:#121212cc;color:#adadad}
+#bo:not(:empty)+.carte.rep{margin-top:20px}.bo h2{margin:0}.bo>p{margin:4px 0 14px}.bol{display:flex;gap:14px;overflow-x:auto;padding:4px 4px 12px;scroll-snap-type:x proximity}.bol button{flex:none;width:300px;padding:0 0 12px;border:0;border-radius:10px;overflow:hidden;background:#e9edf7;color:#131a2b;text-align:left;font-weight:400;scroll-snap-align:start}.bol button:hover{background:#dbe2f2}.bol img{display:block;width:100%;aspect-ratio:1600/1004;object-fit:cover;object-position:top;margin-bottom:10px}.bol b,.bol .gris{display:flex;align-items:center;gap:6px;padding:0 12px}.bol b{font-weight:600}
+#deck.large{width:min(1180px,calc(100vw - 24px))}#deck .boi{display:block;width:100%;height:auto;border-radius:8px}.sombre .bol button{background:#2b3556;color:#e6eaf5}.sombre .bol button:hover{background:#38446d}.noir.sombre .bol button{background:#2b2b2b;color:#ededed}.noir.sombre .bol button:hover{background:#3a3a3a}
 </style></head><body>
 <header><div class="c"><a href="#"><svg viewBox="0 0 20 26" aria-hidden="true"><path fill="#ffc83d" d="M10 0C7 7 1 11 1 17a9 9 0 0 0 18 0C19 11 13 7 10 0z"/></svg>LORCANA QC</a><nav class="menus" aria-label="Menu"><a class="menu" href="#">Accueil</a><a class="menu" href="#weekly-play">Weekly Play</a><a class="menu" href="#set-championships">Set Championships</a><a class="menu" href="#local-qualifiers">Local Qualifiers</a><a class="menu" href="#classement">Classement</a><a class="menu" href="#dlc">DLC</a><a class="menu" href="#matrix">Matrix</a><a class="menu" href="#sites">Sites Lorcana</a></nav><div id="tete"><form id="f"><input id="q" aria-label="Pseudo du Play Hub" placeholder="Ton pseudo" autocomplete="off"><button>Voir mes stats</button></form></div><button id="theme" type="button" aria-label="Changer de mode"><svg class="lune" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg><svg class="disque" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="#000" stroke="currentColor" stroke-width="2"/></svg><svg class="soleil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button></div></header>
 <main id="m"></main><footer class="gris c" id="pied"></footer>
@@ -353,14 +365,19 @@ const ouvre=(ev,e,J)=>{const b=ev.target.closest("[data-deck],[data-matchs]");if
 const noteEncres=(j,l)=>{const c=j[8],n=[...c].map(c=>ENCRES[c][0]).join(" / ");return c?`<span class="ink" title="${n}"><span${l?' style="min-width:0"':""}${j[10]?` role="img" aria-label="${n}"`:""}>${[...c].map(goutte).join("")}</span>${j[10]?h(j[10]):n}</span>`:""};
 // Fenêtre partagée par les decks et les matchs. Renvoie la fonction qui la remplit, ou faux si une autre a été ouverte depuis.
 function fenetre(titre,e,j,J){let f=$("deck");if(!f){f=document.createElement("dialog");f.id="deck";f.setAttribute("aria-labelledby","dt");document.body.append(f)}
-f.onclick=ev=>{if(ev.target==f||ev.target.closest(".fermer"))f.close();else ouvre(ev,e,J)};const jeton=f.jeton={};
-const remplir=x=>{if(f.jeton!=jeton)return false;f.innerHTML=`<div><button type="button" class="fermer" aria-label="Fermer">×</button><h2 id="dt">${titre} de ${h(j[2])}</h2><p class="gris infos"><span>${h(e[1])}, ${rang(j[0])}</span>${noteEncres(j,1)}</p>${x}</div>`;return true};
+f.onclick=ev=>{if(ev.target==f||ev.target.closest(".fermer"))f.close();else ouvre(ev,e,J)};f.classList.toggle("large",titre=="Best of");const jeton=f.jeton={};
+const remplir=x=>{if(f.jeton!=jeton)return false;f.innerHTML=`<div><button type="button" class="fermer" aria-label="Fermer">×</button><h2 id="dt">${titre=="Best of"?"Best of "+[...j[8]].map(c=>ENCRES[c][0]).join(" "):titre+" de "+h(j[2])}</h2><p class="gris infos"><span>${titre=="Best of"?h(j[2])+", ":""}${h(e[1])}, ${rang(j[0])}</span>${noteEncres(j,1)}</p>${x}</div>`;return true};
 remplir("<p>Chargement…</p>");if(!f.open)f.showModal();f.scrollTop=0;return remplir}
 const fichiers={},charge=n=>fichiers[n]??=fetch(`dlc/${n}.json`).then(r=>r.ok?r.json():Promise.reject()).catch(x=>{delete fichiers[n];throw x}),panne="<p>Les données n’ont pas pu être chargées. Ferme cette fenêtre et réessaie.</p>";
 async function montreMatchs(e,j,J){const remplir=fenetre("Matchs",e,j,J);let d;try{d=await charge(e[0]+"-matchs")}catch{return remplir(panne)}
 const qui=new Map(J.map(x=>[x[1],x])),moi=j[1],l=d.m.filter(m=>m[1]==moi||m[2]==moi);
 remplir(l.length?`<table class="ma"><tr><th>Ronde</th><th>Adversaire</th><th>${J.some(x=>x[10])?"Son archétype":"Ses couleurs"}</th><th>Score</th><th></th></tr>${l.map(([r,a,b,i,g,p])=>{const A=a==moi,o=qui.get(A?b:a),seul=i>2,v=i==3||i==(A?1:2),n=i==0,c=n?"e":v?"v":"d";
 return `<tr><td class="n ro">${d.r[r]}</td><td class="av2">${seul?`<span class="gris">${i==3?"Bye":"Sans adversaire"}</span>`:o&&o[1]?`<button type="button" class="lien" data-matchs="${o[1]}">${h(o[2])}</button> <span class="gris">${rang(o[0])}</span>`:"Joueur retiré"}</td><td class="n">${!seul&&o?noteEncres(o):""}</td><td class="n sc"><span class="res ${c}" title="${n?"Nulle":v?"Victoire":"Défaite"}">${n?"N":v?"V":"D"}</span>${seul?"":v||n?`${g} – ${p}`:`${p} – ${g}`}</td><td class="n">${!seul&&o&&o[9]?`<button type="button" class="vd" data-deck="${o[1]}" aria-label="Deck de ${h(o[2])}">Deck</button>`:""}</td></tr>`}).join("")}</table>${j[9]?`<div class="bas"><button type="button" class="vd" data-deck="${moi}">Voir le deck de ${h(j[2])}</button></div>`:""}`:"<p>Aucun match trouvé pour ce joueur.</p>")}
+// Best of : image du deck le mieux classé de chaque paire de couleurs.
+const srcBo=(e,c)=>`dlc/${e[0]}-bestof-${c}.webp`,nomBo=c=>[...c].map(c=>ENCRES[c][0]).join(" ");
+function bestOf(e,J){const l=(e[6]||[]).map(([c,i])=>J.find(j=>j[1]==i&&j[8]==c)).filter(Boolean),b=$("bo");if(!b||!l.length)return;
+b.innerHTML=`<section class="carte rep bo"><h2>Best of</h2><p class="gris">Le deck le mieux classé de chaque combinaison de couleurs. Clique sur une image pour l’agrandir.</p><div class="bol" tabindex="0" role="region" aria-label="Best of">${l.map(j=>`<button type="button" data-bo="${j[8]}"><img loading="lazy" alt="" src="${srcBo(e,j[8])}"><b>${[...j[8]].map(goutte).join("")} ${nomBo(j[8])}</b><span class="gris">${h(j[2])}, ${rang(j[0])}</span></button>`).join("")}</div></section>`;
+b.onclick=ev=>{const x=ev.target.closest("[data-bo]");if(!x)return;const j=l.find(j=>j[8]==x.dataset.bo);fenetre("Best of",e,j,J)(`<img class="boi" alt="Deck ${nomBo(j[8])} de ${h(j[2])}, cartes et nombre de copies" src="${srcBo(e,j[8])}"><div class="bas"><button type="button" class="voir" data-deck="${j[1]}">Voir la liste</button>${e[4]?`<button type="button" class="vd" data-matchs="${j[1]}">Voir les matchs</button>`:""}</div>`)}}
 const GENRES=["Personnages","Actions","Chansons","Objets","Lieux"];
 async function montreDeck(e,j,J){const remplir=fenetre("Deck",e,j,J);let d;try{d=await charge(e[0]+"-decks")}catch{return remplir(panne)}
 const l=(d.d[j[1]]||[]).map(([i,n])=>[n,...d.c[i]]).sort((a,b)=>a[3]-b[3]||a[1].localeCompare(b[1])),total=x=>x.reduce((a,c)=>a+c[0],0);
@@ -368,7 +385,7 @@ if(!remplir(`<div class="cartes">${GENRES.map((g,i)=>{const x=l.filter(c=>c[2]==
 $("copie").onclick=async()=>{try{await navigator.clipboard.writeText(l.map(c=>c[0]+" "+c[1]).join("\n"));$("copie").textContent="Liste copiée"}catch{$("copie").textContent="Copie impossible"}}}
 addEventListener("hashchange",()=>{const f=$("deck");if(f&&f.open)f.close()});
 function dlc(id){const L=D.dlc||[],e=L.find(x=>x[0]==id)||L[0];if(!e)return accueil();$("tete").append($("f"));document.body.className="fiche";
-$("m").innerHTML=`<section class="encre"><div class="c"><h1>${h(e[1])}</h1><p>Classement final de ${e[3].toLocaleString("fr-CA")} joueurs, ${jour(e[2])}.</p></div>${vague}</section><div class="c"><section class="carte rep"><div class="filtres"><label class="f-ou">Tournoi<select id="dq">${L.map(x=>`<option value="${x[0]}"${x==e?" selected":""}>${h(x[1])}</option>`).join("")}</select></label><label class="f-ou">Nom du joueur<input id="dn" type="search" placeholder="Chercher un nom" autocomplete="off"></label></div><fieldset class="encres"><legend>Couleurs du deck (1 ou 2)</legend>${ENCRES.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${goutte(i)}${x[0]}</button>`).join("")}</fieldset>${e[5]?`<div class="surink"><p>Le Play Hub ne publie pas les decks de ce tournoi. InkDecks en a une partie.</p><a class="vd" href="${h(e[5])}" target="_blank" rel="noopener">Voir les decks sur InkDecks</a></div>`:""}<p class="gris" id="combien" aria-live="polite">Chargement du classement…</p><div id="dl"></div></section></div>`;
+$("m").innerHTML=`<section class="encre"><div class="c"><h1>${h(e[1])}</h1><p>Classement final de ${e[3].toLocaleString("fr-CA")} joueurs, ${jour(e[2])}.</p></div>${vague}</section><div class="c"><section class="carte rep"><div class="filtres"><label class="f-ou">Tournoi<select id="dq">${L.map(x=>`<option value="${x[0]}"${x==e?" selected":""}>${h(x[1])}</option>`).join("")}</select></label><label class="f-ou">Nom du joueur<input id="dn" type="search" placeholder="Chercher un nom" autocomplete="off"></label></div><fieldset class="encres"><legend>Couleurs du deck (1 ou 2)</legend>${ENCRES.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${goutte(i)}${x[0]}</button>`).join("")}</fieldset>${e[5]?`<div class="surink"><p>Le Play Hub ne publie pas les decks de ce tournoi. InkDecks en a une partie.</p><a class="vd" href="${h(e[5])}" target="_blank" rel="noopener">Voir les decks sur InkDecks</a></div>`:""}<p class="gris" id="combien" aria-live="polite">Chargement du classement…</p><div id="dl"></div></section></div>`;$("m").querySelector(".carte.rep").insertAdjacentHTML("beforebegin",'<div id="bo"></div>');
 $("dq").onchange=()=>{location.hash="dlc-"+$("dq").value};scrollTo(0,0);
 const boite=$("dl");let choix=[],max=50,J;
 const dessine=()=>{if(!J)return;const q=norm($("dn").value),brut=$("dn").value.trim().toLowerCase(),l=J.filter(j=>(!brut||(q?norm(j[2]).includes(q):j[2].toLowerCase().includes(brut)))&&choix.every(c=>j[8].includes(c)));
@@ -378,7 +395,7 @@ const b=boite.querySelector(".plus");if(b)b.onclick=()=>{max+=100;dessine()}};
 $("dn").oninput=()=>{max=50;dessine()};
 boite.onclick=ev=>ouvre(ev,e,J);
 document.querySelector(".encres").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;const c=b.dataset.i;choix=choix.includes(c)?choix.filter(x=>x!=c):[...choix,c].slice(-2);document.querySelectorAll(".encres button").forEach(x=>x.setAttribute("aria-pressed",choix.includes(x.dataset.i)));max=50;dessine()};
-(classements[e[0]]??=fetch(`dlc/${e[0]}.json`).then(r=>r.ok?r.json():Promise.reject())).then(d=>{J=d.j;if(!boite.isConnected)return;if(!J.some(j=>j[8]))document.querySelector(".encres").innerHTML='<p class="gris" style="margin:0">Le Play Hub ne publie pas les decks de ce tournoi : la recherche par couleur n’est pas disponible.</p>';dessine()}).catch(()=>{delete classements[e[0]];if(boite.isConnected)$("combien").textContent="Le classement n’a pas pu être chargé. Recharge la page pour réessayer."})}
+(classements[e[0]]??=fetch(`dlc/${e[0]}.json`).then(r=>r.ok?r.json():Promise.reject())).then(d=>{J=d.j;if(!boite.isConnected)return;bestOf(e,J);if(!J.some(j=>j[8]))document.querySelector(".encres").innerHTML='<p class="gris" style="margin:0">Le Play Hub ne publie pas les decks de ce tournoi : la recherche par couleur n’est pas disponible.</p>';dessine()}).catch(()=>{delete classements[e[0]];if(boite.isConnected)$("combien").textContent="Le classement n’a pas pu être chargé. Recharge la page pour réessayer."})}
 // Matrix : taux de victoire entre les archétypes d'un DLC, en parties. Il faut les decks du tournoi pour connaître les archétypes.
 const MATRIX=1323660,MIN_DECKS=20,MIN_PARTIES=20,RONDES_JOUR1=8;
 function matrix(){const e=(D.dlc||[]).find(x=>x[0]==MATRIX);if(!e)return accueil();$("tete").append($("f"));document.body.className="fiche";
