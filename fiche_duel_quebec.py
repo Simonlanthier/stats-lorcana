@@ -16,7 +16,8 @@ API non officielle : elle peut changer sans avertissement.
 import argparse, json, os, re, sqlite3, sys, time
 import urllib.error, urllib.parse, urllib.request
 import html, xml.etree.ElementTree as ET
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 
 API = os.environ.get("PLAYHUB_API", "https://api.cloudflare.ravensburgerplay.com/hydraproxy/api/v2")
@@ -191,6 +192,44 @@ def type_avenir(ev):
     return None
 
 
+# Soirées Weekly Play : le modèle du Play Hub, ou un événement qui revient le même jour dans la même boutique.
+WEEKLY = "810d4ea0"
+SPECIAUX = re.compile(r"pre-?release|avant-premi|champ|quest|winterspell|priv|learn", re.I)
+
+def weekly_play(evs):
+    """Une ligne par boutique et jour de la semaine. jour : 0 = lundi. d : [début, identifiant, prix] de chaque date."""
+    groupes = {}
+    for ev in evs:
+        hebdo = str(ev.get("event_configuration_template") or "").startswith(WEEKLY)
+        nom = ev.get("name") or ""
+        if re.search(r"priv[ée]|private", nom, re.I) or not hebdo and SPECIAUX.search(nom):
+            continue
+        try:
+            debut = datetime.fromisoformat(ev["start_datetime"].replace("Z", "+00:00")).astimezone(ZoneInfo(ev.get("timezone") or "America/Toronto"))
+        except (ValueError, KeyError):
+            continue
+        mag = ev.get("store") or {}
+        groupes.setdefault((mag.get("id") or mag.get("name"), debut.weekday()), []).append((debut, hebdo, ev))
+    liste = []
+    for (_, jour), l in groupes.items():
+        if not any(h for _, h, _ in l) and len({d.date() for d, _, _ in l}) < 2:
+            continue
+        l.sort(key=lambda x: x[0])
+        ev = next((e for _, h, e in l if h), l[0][2])
+        liste.append({**lieu(ev), "jour": jour, "format": (ev.get("gameplay_format") or {}).get("name"),
+                      "d": [[e["start_datetime"], e["id"], e.get("cost_in_cents")] for _, _, e in l]})
+    return sorted(liste, key=lambda x: (x["jour"], x["magasin"] or ""))
+
+
+def lieu(ev):
+    mag = ev.get("store") or {}
+    adresse = ev.get("full_address") or mag.get("full_address") or ""
+    ville = re.search(r"(?:^|[\n,])\s*([^\n,]+?),?\s+QC\b", adresse)
+    return {"fuseau": ev.get("timezone") or "America/Toronto", "magasin": mag.get("name"),
+            "ville": (ville.group(1) if ville else mag.get("city") or "").title(),
+            "lat": ev.get("latitude") or mag.get("latitude"), "lon": ev.get("longitude") or mag.get("longitude")}
+
+
 # Position approximative de chaque secteur postal (3 premiers caractères). Source : GeoNames, CC BY 4.0.
 CODES_POSTAUX = os.environ.get("CODES_POSTAUX", "https://raw.githubusercontent.com/symerio/postal-codes-data/"
                                "3a94317a6192e7e576c078538dfe665048d42edf/data/geonames/CA.txt")
@@ -245,27 +284,26 @@ def actualites():
 def avenir(db, a):
     """Écrit actualites.json et a_venir.json, lus par generer_site.py."""
     actualites()
-    trouves = {}
+    trouves, autres = {}, {}
     for _, lat, lon, rayon in CENTRES:
         for ev in pages("/events/", {
                 "game_slug": "disney-lorcana", "latitude": lat, "longitude": lon, "num_miles": rayon,
                 "display_statuses": "upcoming", "start_date_after": f"{date.today()}T00:00:00Z"}):
             genre = type_avenir(ev)
-            if not genre or exclu(ev) or not au_quebec(ev) or not ev.get("start_datetime"):
+            if exclu(ev) or not au_quebec(ev) or not ev.get("start_datetime"):
                 continue
-            mag = ev.get("store") or {}
-            adresse = ev.get("full_address") or mag.get("full_address") or ""
-            ville = re.search(r"(?:^|[\n,])\s*([^\n,]+?),?\s+QC\b", adresse)
+            if not genre:
+                autres[ev["id"]] = ev
+                continue
             trouves[ev["id"]] = {
-                "id": ev["id"], "type": genre, "nom": ev.get("name"), "debut": ev["start_datetime"],
-                "fuseau": ev.get("timezone") or "America/Toronto", "magasin": mag.get("name"),
-                "ville": (ville.group(1) if ville else mag.get("city") or "").title(),
+                "id": ev["id"], "type": genre, "nom": ev.get("name"), "debut": ev["start_datetime"], **lieu(ev),
                 "prix": ev.get("cost_in_cents"), "inscrits": ev.get("registered_user_count"),
-                "places": ev.get("capacity"),
-                "lat": ev.get("latitude") or mag.get("latitude"), "lon": ev.get("longitude") or mag.get("longitude")}
+                "places": ev.get("capacity")}
     liste = sorted(trouves.values(), key=lambda e: e["debut"])
+    hebdo = weekly_play(autres.values())
+    print(f"{len(hebdo)} soirées Weekly Play dans {len({x['magasin'] for x in hebdo})} boutiques")
     with open("a_venir.json", "w", encoding="utf-8") as f:
-        json.dump({"maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "t": liste, "cp": codes_postaux()}, f, ensure_ascii=False)
+        json.dump({"maj": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "t": liste, "h": hebdo, "cp": codes_postaux()}, f, ensure_ascii=False)
     print(f"{len(liste)} tournois à venir : {sum(e['type'] == 'LQ' for e in liste)} LQ, "
           f"{sum(e['type'] == 'SC' for e in liste)} Set Championships")
 
