@@ -1,0 +1,42 @@
+# Archétypes des decks de DLC. Une règle par ligne :
+# Couleurs | Archétype | nombre de copies minimum | cartes typiques, séparées par ;
+# On additionne les copies des cartes citées. Le début du nom suffit : « Judy Hopps » compte toutes ses versions.
+# « Toutes » à la place des couleurs : la règle vaut pour tous les decks.
+# La première règle qui marche gagne, donc l'ordre compte. Aucune règle : « Autre ».
+
+Toutes | Hunny | 12 | Winnie the Pooh - Hunny ; Rabbit - Hunny ; Roo - Hunny ; Piglet - Hunny ; Owl - Hunny ; Kanga - Hunny ; Eeyore - Hunny
+
+Ambre / Émeraude | Circle | 2 | Circle of Life
+Ambre / Émeraude | Aggro Song | 6 | Akood et Emuti ; Angel - Siren Singer
+Ambre / Émeraude | Toys | 12 | Woody ; Jessie ; Bullseye ; Rex
+Ambre / Émeraude | Elinor | 6 | Elinor - Renowned Diplomat ; Aurora - Holding Court ; Dale - Ready for His Shot
+
+Ambre / Saphir | Detectives | 12 | Judy Hopps ; Nick Wilde
+Ambre / Saphir | Princesses | 6 | Cinderella
+
+Ambre / Améthyste | Pocahontas | 8 | Pocahontas
+Ambre / Améthyste | Midrange | 8 | Demona ; Hades - Looking for a Deal ; Merlin's Shop and Smithy ; Cheshire Cat - Inexplicable ; Rafiki - Mystical Fighter
+
+Ambre / Acier | Steelsong | 6 | Akood et Emuti ; Angel - Siren Singer
+Ambre / Acier | Aggro | 8 | Lilo ; Stitch ; Mike Wazowski ; Dale - Ready for His Shot
+
+Ambre / Rubis | Toys | 12 | Woody ; Jessie ; Bullseye ; Rex
+Ambre / Rubis | Songs | 6 | Powerline ; Angel - Siren Singer
+Ambre / Rubis | Actions | 8 | Inner Strength ; The Torn Corner ; Olaf - Snowman of Action ; Rivera Family Photo
+
+Améthyste / Émeraude | Retro | 3 | Retro Evolution Device
+Améthyste / Émeraude | Evasive | 8 | Tod - All Alone ; Vixey ; White Rabbit - Late Again
+
+Améthyste / Acier | Merida | 6 | Merida - Formidable Archer ; Three Arrows
+Améthyste / Acier | Midrange | 8 | Demona ; Shere Khan ; Merlin's Shop and Smithy ; Cheshire Cat - Inexplicable ; Rafiki - Mystical Fighter ; Hades - Looking for a Deal
+
+Améthyste / Rubis | Midrange | 8 | Demona ; Mulan ; Merlin's Shop and Smithy ; Cheshire Cat - Inexplicable ; Hades - Looking for a Deal
+Améthyste / Saphir | Midrange | 8 | Demona ; Luisa Madrigal ; Merlin's Shop and Smithy ; Cheshire Cat - Inexplicable ; Hades - Looking for a Deal
+
+Émeraude / Rubis | Actions | 8 | Improvise ; Inner Strength ; Another Tale to Spin ; Olaf - Snowman of Action ; The Torn Corner
+Émeraude / Saphir | Mickey & Minnie | 10 | Mickey Mouse ; Minnie Mouse
+Émeraude / Acier | Evasive | 8 | Tod - All Alone ; Vixey ; White Rabbit - Late Again
+Saphir / Acier | Merida | 6 | Merida - Formidable Archer ; Three Arrows
+
+Rubis / Acier | Supers | 12 | Mr. Incredible ; Dash Parr ; Violet Parr ; Jack-Jack Parr
+Rubis / Acier | Locations | 8 | Khan Stadium ; Castle Wyvern ; Carl's House ; Fat Cat's Club ; Central Station ; Remote Inklands
