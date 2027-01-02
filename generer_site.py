@@ -46,6 +46,29 @@ if os.path.exists("actualites.json"):  # titres des flux RSS, même commande
 if os.path.exists("a_venir.json"):  # écrit par « fiche_duel_quebec.py avenir »
     with open("a_venir.json", encoding="utf-8") as f:
         donnees["av"] = json.load(f)
+if os.path.exists("weekly.txt") and "av" in donnees:  # soirées ajoutées à la main
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    SEMAINE = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+    hebdo, la = donnees["av"].setdefault("h", []), datetime.now(ZoneInfo("America/Toronto"))
+    deja = {((x["magasin"] or "").lower(), x["jour"]) for x in hebdo}
+    for n, ligne in enumerate(open("weekly.txt", encoding="utf-8-sig"), 1):
+        if not ligne.strip() or ligne.startswith("#"):
+            continue
+        try:
+            mag, ville, jours, heure, fmt, prix, pos, lien = (x.strip() for x in ligne.split("|"))
+            hh, mm = map(int, heure.replace("h", ":").split(":"))
+            lat, lon = map(float, pos.split(","))
+            prix = round(100 * float(prix.replace("$", "").replace(",", "."))) if prix else None
+            for jour in (SEMAINE.index(j.strip().lower()) for j in jours.split(",")):
+                if (mag.lower(), jour) in deja:
+                    continue
+                un = (la + timedelta(days=(jour - la.weekday()) % 7)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+                hebdo.append({"magasin": mag, "ville": ville, "fuseau": "America/Toronto", "lat": lat, "lon": lon, "jour": jour,
+                              "format": fmt, "lien": lien if lien.startswith("https://") else "",
+                              "d": [[(un + timedelta(days=7 * s)).isoformat(), 0, prix] for s in range(5)]})
+        except ValueError:  # une ligne mal écrite ne doit pas bloquer le site
+            print(f"weekly.txt, ligne {n} ignorée : {ligne.strip()}")
 
 def nouvelles():
     """nouvelles.txt : champs Date, Titre, Lien (facultatif) et Texte. Une ligne --- entre deux nouvelles."""
@@ -288,13 +311,13 @@ const st=fetch("https://tiles.openfreemap.org/styles/bright").then(r=>r.ok?r.jso
 await script("maplibre-gl@5.24.2/dist/maplibre-gl.js","sha256-6ZgdNFWrBbxJPxG37BYUjURFM1ci3B9I7/uKvM+Jbbk=");await script("@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js","sha256-Hmz4yz61/ZCYeaob82o4P7UGyaWy27+rq85lopTdH8s=");return st})();
 const bulle=l=>`<b>${h([l[0].magasin,l[0].ville].filter(Boolean).join(", "))}</b>${l.map(e=>`<div><a href="https://tcg.ravensburgerplay.com/events/${+e.id}" target="_blank" rel="noopener">${h(e.nom)}</a>${quand(e,{weekday:"short",day:"numeric",month:"short"})}, ${quand(e,{hour:"numeric",minute:"2-digit"})}<br>${e.inscrits??"–"}${e.places?" / "+e.places:""} inscrits${e.places&&e.inscrits>=e.places?' <span class="plein">Complet</span>':""}</div>`).join("")}`;
 // Weekly Play : une soirée par boutique et par jour, avec sa prochaine date.
-const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],prixWp=e=>e.prix?(e.prix/100).toLocaleString("fr-CA",{style:"currency",currency:"CAD"}):"–",heureWp=e=>quand(e,{hour:"numeric",minute:"2-digit"}),lienWp=(e,t)=>`<a href="https://tcg.ravensburgerplay.com/events/${+e.id}" target="_blank" rel="noopener">${h(t)}</a>`;
+const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"],prixWp=e=>e.prix?(e.prix/100).toLocaleString("fr-CA",{style:"currency",currency:"CAD"}):"–",heureWp=e=>quand(e,{hour:"numeric",minute:"2-digit"}),lienWp=(e,t)=>e.id||e.lien?`<a href="${e.id?"https://tcg.ravensburgerplay.com/events/"+ +e.id:h(e.lien)}" target="_blank" rel="noopener">${h(t)}</a>`:`<b>${h(t)}</b>`;
 const WP=(D.av&&D.av.h||[]).map(x=>{const d=x.d.find(d=>new Date(d[0])>new Date(Date.now()-36e5));return d&&new Date(d[0])<new Date(Date.now()+21*864e5)&&{...x,debut:d[0],id:d[1],prix:d[2],nom:x.format||"Weekly Play"}}).filter(Boolean);
 const bulleWp=l=>`<b>${h([l[0].magasin,l[0].ville].filter(Boolean).join(", "))}</b>${l.map(e=>`<div>${lienWp(e,`${JOURS[e.jour]}, ${heureWp(e)}`)}${h(e.format||"")}${e.prix?", "+prixWp(e):""}</div>`).join("")}`;
 const ligneWp=(e,j)=>`<li><b>${heureWp(e)}</b><span class="wq">${lienWp(e,e.magasin)}<span class="gris">${j?JOURS[e.jour]+", ":""}${h(e.ville)}${e.km!=null?` · environ ${Math.round(e.km)} km`:""}</span></span><span class="wf">${h(e.format||"Format à confirmer")}</span><span class="wp-p">${prixWp(e)}</span><span class="wn gris">Prochaine : ${quand(e,{day:"numeric",month:"short"})}</span></li>`;
 const lignesWp=(l,tri)=>tri=="jour"?JOURS.map((n,i)=>{const x=l.filter(e=>e.jour==i);return x.length?`<h2 class="wpj">${n}</h2><ul class="wp">${x.map(e=>ligneWp(e)).join("")}</ul>`:""}).join(""):`<ul class="wp">${l.map(e=>ligneWp(e,1)).join("")}</ul>`;
 function prochains(genre){const lq=genre=="LQ",wp=genre=="WP",liste=wp?WP:AV.filter(e=>e.type==genre);let jour=-1;$("tete").append($("f"));document.body.className="fiche";
-$("m").innerHTML=`<section class="encre"><div class="c"><h1>${wp?"Weekly Play":lq?"Local Qualifiers":"Set Championships"}</h1><p>${wp?"Où jouer chaque semaine au Québec, selon les soirées annoncées sur le Play Hub.":`Les prochains ${lq?"Local Qualifiers (LQ)":"Set Championships"} annoncés au Québec sur le Play Hub.`}</p></div>${vague}</section><div class="c"><section class="carte rep"><div id="carte" role="region" aria-label="Carte des tournois"></div>${wp?`<div class="jours" role="group" aria-label="Jour de la semaine">${["Tous",...JOURS].map((n,i)=>`<button type="button" data-j="${i-1}" aria-pressed="${!i}"${i&&!WP.some(e=>e.jour==i-1)?" disabled":""}>${n}</button>`).join("")}</div>`:""}<div class="filtres"></div><p class="gris" id="combien" aria-live="polite"></p><div id="av"></div></section></div>`;
+$("m").innerHTML=`<section class="encre"><div class="c"><h1>${wp?"Weekly Play":lq?"Local Qualifiers":"Set Championships"}</h1><p>${wp?"Où jouer à Lorcana chaque semaine au Québec.":`Les prochains ${lq?"Local Qualifiers (LQ)":"Set Championships"} annoncés au Québec sur le Play Hub.`}</p></div>${vague}</section><div class="c"><section class="carte rep"><div id="carte" role="region" aria-label="Carte des tournois"></div>${wp?`<div class="jours" role="group" aria-label="Jour de la semaine">${["Tous",...JOURS].map((n,i)=>`<button type="button" data-j="${i-1}" aria-pressed="${!i}"${i&&!WP.some(e=>e.jour==i-1)?" disabled":""}>${n}</button>`).join("")}</div>`:""}<div class="filtres"></div><p class="gris" id="combien" aria-live="polite"></p><div id="av"></div></section></div>`;
 const CP=D.av&&D.av.cp||{},geo=Object.keys(CP).length>0,sel=(id,o)=>`<select id="${id}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select>`;
 $("m").querySelector(".filtres").innerHTML=(geo?`<label class="f-cp">Code postal<input id="cp" placeholder="H2G 2J8" maxlength="7" autocomplete="postal-code" aria-describedby="combien"></label><label>Distance${sel("km",[["","Toutes"],[25,"25 km"],[50,"50 km"],[100,"100 km"],[250,"250 km"]])}</label>`:"")+`<label>Trier par${sel("tri",[wp?["jour","Jour"]:["date","Date"],...(geo?[["km","Distance"]]:[]),["prix","Prix"],...(wp?[]:[["libre","Places libres"]])])}</label><label class="f-ou">Magasin ou ville<input id="ou" type="search" placeholder="Tous" autocomplete="off"></label>`;
 const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
